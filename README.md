@@ -1,0 +1,45 @@
+# BSM461_Proje_1A_B231210058
+
+BSM 461 Büyük Veriye Giriş · Dönem Projesi · 2026-2027 Güz
+
+| | |
+|---|---|
+| Grup kodu | `B231210058` |
+| Şube | 1A |
+| Şablon | 3 · IoT sensör telemetrisi ve anomali (`--sablon iot`, Kafka konusu `sensorler`) |
+| Üyeler | _(doldurulacak)_ |
+
+Kitin kendi belgesi: [KIT-README.md](KIT-README.md). İş bölümü ve çalışma düzeni: [rapor/00-is-bolumu.md](rapor/00-is-bolumu.md).
+
+## Sıfırdan çalıştırma
+
+Gereksinim: Docker Desktop, Docker'a en az 5 GB bellek. Bütün komutlar deponun kök klasöründe çalıştırılır.
+
+```bash
+# 1) Ortam
+docker compose up -d
+./dogrula.sh --tam
+
+# 2) Senaryo kartı
+docker compose exec araclar python araclar/senaryo.py --grup B231210058 --sablon iot
+
+# 3) Toplu (geçmiş) veri → s3://ham/iot/tarih=…/ ve boyut tablosu s3://ham/boyut/iot/
+docker compose exec araclar python araclar/uretici.py --grup B231210058 --sablon iot --toplu
+
+# 4) Toplu hat
+docker compose exec spark spark-submit is/toplu_is.py --sablon iot
+```
+
+_(Akış hattı, servis deposu ve pano adımları eklendikçe bu bölüm tamamlanacak.)_
+
+Ham veri depoya konmaz: aynı grup koduyla üretici her seferinde aynı veriyi üretir.
+
+## Klasörler
+
+```
+is/        Spark işleri (toplu ve akış)
+analiz/    Python analiz betikleri ve grafikler
+araclar/   kitin araçları (üretici, senaryo, doğrulama)
+kanit/     senaryo kartı, ekran görüntüleri, explain çıktıları, ölçümler, kırılma deneyi
+rapor/     rapor bölümleri (Bölüm 6 sırasıyla)
+```
