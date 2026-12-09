@@ -29,8 +29,10 @@ docker compose exec araclar python araclar/uretici.py --grup B231210058 --sablon
 # 4) Toplu hat
 docker compose exec spark spark-submit is/toplu_is.py --sablon iot
 
-# 5) Adım 6 ölçümleri (biçim, kodek, dosya sayısı, kirli veri) → kanit/olcum/olcum-A.csv
+# 5) Adım 6 ölçümleri (biçim, kodek, dosya sayısı, kirli veri, dosya düzeni) → kanit/olcum/olcum-A.csv
 docker compose exec spark spark-submit is/a6_olcum.py
+docker compose exec spark spark-submit is/a6_duzen.py
+docker compose exec spark spark-submit is/a6_duzen.py --ters
 ```
 
 _(Akış hattı, servis deposu ve pano adımları eklendikçe bu bölüm tamamlanacak.)_

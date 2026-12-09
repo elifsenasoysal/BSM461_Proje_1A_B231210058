@@ -22,3 +22,27 @@ A,Z10,ayrıştırılamayan (bozuk) satır,1,0,satır,"MacBook Air M2 16 GB · Do
 A,Z10,eksik alanlı satır (anahtar hiç yok),1,2969,satır,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,"sensor_id 595, bolge 603, sicaklik 620, nem 593, titresim 558, olay_zamani 0"
 A,Z10,"boş değerli satır (anahtar var, değer null)",1,2943,satır,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,"sensor_id 634, bolge 589, sicaklik 588, nem 558, titresim 574"
 A,Z10,en az bir kusuru olan satır (eksik ya da boş),1,5912,satır,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,%0.197
+A,Z4,"düzen once (snappy, iskelet) · dosya sayısı",1,240,dosya,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z4,"düzen once (snappy, iskelet) · ortalama dosya boyutu",1,0.19,MB,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z2,"düzen once (snappy, iskelet) · toplam boyut",1,45.5,MB,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z4,"düzen once (snappy, iskelet) · yazma süresi",1,9.12,s,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z4,"düzen once (snappy, iskelet) · klasörü listeleme süresi",3,108,ms,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,çalıştırmalar: 108 / 102 / 114
+A,Z4,"düzen once (snappy, iskelet) · sorgu süresi",3,1.30,s,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,çalıştırmalar: 1.77 / 1.15 / 0.97
+A,Z4,"düzen sonra (zstd, günde 1 dosya) · dosya sayısı",1,30,dosya,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z4,"düzen sonra (zstd, günde 1 dosya) · ortalama dosya boyutu",1,1.11,MB,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z2,"düzen sonra (zstd, günde 1 dosya) · toplam boyut",1,33.3,MB,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z4,"düzen sonra (zstd, günde 1 dosya) · yazma süresi",1,2.97,s,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z4,"düzen sonra (zstd, günde 1 dosya) · klasörü listeleme süresi",3,30,ms,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,çalıştırmalar: 19 / 31 / 41
+A,Z4,"düzen sonra (zstd, günde 1 dosya) · sorgu süresi",3,0.35,s,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,çalıştırmalar: 0.38 / 0.31 / 0.38
+A,Z4,"düzen sonra (zstd, günde 1 dosya) [ters sıra] · dosya sayısı",1,30,dosya,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z4,"düzen sonra (zstd, günde 1 dosya) [ters sıra] · ortalama dosya boyutu",1,1.11,MB,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z2,"düzen sonra (zstd, günde 1 dosya) [ters sıra] · toplam boyut",1,33.3,MB,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z4,"düzen sonra (zstd, günde 1 dosya) [ters sıra] · yazma süresi",1,9.74,s,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z4,"düzen sonra (zstd, günde 1 dosya) [ters sıra] · klasörü listeleme süresi",3,35,ms,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,çalıştırmalar: 22 / 27 / 55
+A,Z4,"düzen sonra (zstd, günde 1 dosya) [ters sıra] · sorgu süresi",3,0.72,s,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,çalıştırmalar: 1.15 / 0.66 / 0.34
+A,Z4,"düzen once (snappy, iskelet) [ters sıra] · dosya sayısı",1,240,dosya,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z4,"düzen once (snappy, iskelet) [ters sıra] · ortalama dosya boyutu",1,0.19,MB,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z2,"düzen once (snappy, iskelet) [ters sıra] · toplam boyut",1,45.5,MB,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z4,"düzen once (snappy, iskelet) [ters sıra] · yazma süresi",1,12.45,s,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,
+A,Z4,"düzen once (snappy, iskelet) [ters sıra] · klasörü listeleme süresi",3,135,ms,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,çalıştırmalar: 150 / 117 / 138
+A,Z4,"düzen once (snappy, iskelet) [ters sıra] · sorgu süresi",3,0.90,s,"MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g",2026-12-09,çalıştırmalar: 0.99 / 0.79 / 0.92

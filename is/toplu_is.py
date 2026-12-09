@@ -18,6 +18,9 @@ a = ap.parse_args()
 
 spark = SparkSession.builder.appName(f"toplu-{a.sablon}").getOrCreate()
 spark.sparkContext.setLogLevel("WARN")
+# Karar (Z2, Adım 6): Parquet ve Delta dosyaları zstd ile sıkıştırılır. snappy 44,1 · zstd 35,3 · gzip 36,4 MB;
+# okuma süreleri bu ölçekte ayırt edilemedi (kanit/a6-olcum.txt). Ayar hem Parquet'e hem Delta'ya uygulanır.
+spark.conf.set("spark.sql.parquet.compression.codec", "zstd")
 
 HAM = f"s3a://ham/{a.sablon}/"
 PARQUET = f"s3a://islenmis/{a.sablon}/"
@@ -38,6 +41,10 @@ temiz = ham.dropna(subset=["olay_zamani"]).dropDuplicates()
 # ── 3. Parquet olarak yaz ──────────────────────────────────────────────────
 # TODO (H2, H9): hangi sütuna göre bölümlüyorsunuz, neden? Kaç dosya oluştu (küçük dosya problemi, H4)?
 t0 = time.time()
+# Karar (Z4, Adım 6.4): tarih=…/ bölümlü, repartition("tarih") ile günde tek dosya. İskeletin düzeni
+# 240 dosya × 0,19 MB üretiyordu (dropDuplicates shuffle'ı → günde 8 parça); şimdi 30 dosya × 1,1 MB,
+# klasörü listeleme ~4 kat kısa (kanit/a6-duzen.txt, kanit/a6-duzen-ters.txt).
+temiz = temiz.repartition("tarih")
 temiz.write.mode("overwrite").partitionBy("tarih").parquet(PARQUET)
 print(f"Parquet yazıldı: {PARQUET}   ({time.time()-t0:.1f} s)")
 

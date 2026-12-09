@@ -1,0 +1,113 @@
+ham satır: 3,000,000   (6.0 s)
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:46:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+Parquet yazıldı: s3a://islenmis/iot/   (18.3 s)
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+13:47:14 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+Delta sürümleri:
++-------+-------------------+---------+
+|version|timestamp          |operation|
++-------+-------------------+---------+
+|1      |2026-12-09 13:47:20|WRITE    |
+|0      |2026-12-09 13:38:16|WRITE    |
++-------+-------------------+---------+
+
+== Physical Plan ==
+AdaptiveSparkPlan (8)
++- Sort (7)
+   +- Exchange (6)
+      +- HashAggregate (5)
+         +- Exchange (4)
+            +- HashAggregate (3)
+               +- Project (2)
+                  +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [2]: [sensor_id#1478, tarih#1481]
+Batched: true
+Location: PreparedDeltaFileIndex [s3a://tablolar/iot]
+PartitionFilters: [isnotnull(tarih#1481), (tarih#1481 >= 2026-12-06)]
+ReadSchema: struct<sensor_id:string>
+
+(2) Project
+Output [1]: [sensor_id#1478]
+Input [2]: [sensor_id#1478, tarih#1481]
+
+(3) HashAggregate
+Input [1]: [sensor_id#1478]
+Keys [1]: [sensor_id#1478]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#2338L]
+Results [2]: [sensor_id#1478, count#2339L]
+
+(4) Exchange
+Input [2]: [sensor_id#1478, count#2339L]
+Arguments: hashpartitioning(sensor_id#1478, 8), ENSURE_REQUIREMENTS, [plan_id=618]
+
+(5) HashAggregate
+Input [2]: [sensor_id#1478, count#2339L]
+Keys [1]: [sensor_id#1478]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#1497L]
+Results [2]: [sensor_id#1478, count(1)#1497L AS count#1498L]
+
+(6) Exchange
+Input [2]: [sensor_id#1478, count#1498L]
+Arguments: rangepartitioning(count#1498L DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=621]
+
+(7) Sort
+Input [2]: [sensor_id#1478, count#1498L]
+Arguments: [count#1498L DESC NULLS LAST], true, 0
+
+(8) AdaptiveSparkPlan
+Output [2]: [sensor_id#1478, count#1498L]
+Arguments: isFinalPlan=false
+
+
++----------+-----+
+|sensor_id |count|
++----------+-----+
+|sensor-161|1617 |
+|sensor-006|1614 |
+|sensor-090|1611 |
+|sensor-035|1606 |
+|sensor-008|1604 |
+|sensor-001|1597 |
+|sensor-021|1592 |
+|sensor-109|1592 |
+|sensor-061|1589 |
+|sensor-003|1589 |
++----------+-----+
+only showing top 10 rows
+
+sorgu süresi: 0.85 s
+en büyük anahtarın payı: %0.1   (ideal dağılımda her anahtar eşit pay alırdı)
