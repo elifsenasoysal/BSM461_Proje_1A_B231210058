@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """Adım 8.4 · performans kararı, ölçümlü (Z5): S2'deki join stratejisi.
 
-  A · broadcast hash join  (sensör tablosu küçük: 200 satır, ~8 KB → her makineye kopyalanır)
-  B · sort-merge join      (autoBroadcastJoinThreshold = -1 ile zorlanır: iki taraf da sensor_id'ye göre shuffle)
+  A · broadcast hash join  (sensör tablosu küçük: 200 satır, ~8 KB → her makineye kopyalanır; kodda açık ipucu)
+  B · sort-merge join      (ipucu yok + autoBroadcastJoinThreshold = -1: iki taraf da sensor_id'ye göre shuffle)
 
-Aynı sorgu (is/sorgular.py s2_model_anomali), aynı veri. Önce bir ısınma turu (sayılmaz), sonra TUR kez
+Aynı sorgu (is/sorgular.py s2_sensor_anomali), aynı veri. Önce bir ısınma turu (sayılmaz), sonra TUR kez
 A ve B sırası her turda değiştirilerek çalıştırılır (ısınma ve önbellek etkisi iki tarafa eşit dağılsın).
 Her çalıştırmada plandaki join türü ve Exchange sayısı da kaydedilir.
 
@@ -12,7 +12,7 @@ Her çalıştırmada plandaki join türü ve Exchange sayısı da kaydedilir.
 """
 import csv, datetime, re, statistics, time
 from pyspark.sql import SparkSession, functions as F
-from sorgular import PARQUET, sensorler, s2_model_anomali
+from sorgular import PARQUET, sensorler, s2_sensor_anomali
 
 TUR = 5
 MAKINE = "MacBook Air M2 16 GB · Docker 7,75 GB 8 CPU · Spark local[*] driver 1g"
@@ -25,23 +25,24 @@ spark.conf.set("spark.sql.session.timeZone", "UTC")
 sensor = sensorler(spark).cache()
 sensor.count()
 
-DENEMELER = {"A · broadcast": VARSAYILAN_ESIK, "B · sort-merge": "-1"}
+DENEMELER = {"A · broadcast": (True, VARSAYILAN_ESIK), "B · sort-merge": (False, "-1")}
 
 
-def kur():
-    return s2_model_anomali(spark.read.parquet(PARQUET), sensor)
+def kur(ad):
+    yayin, esik = DENEMELER[ad]
+    spark.conf.set("spark.sql.autoBroadcastJoinThreshold", esik)
+    return s2_sensor_anomali(spark.read.parquet(PARQUET), sensor, yayin=yayin)
 
 
 def calistir(ad):
-    spark.conf.set("spark.sql.autoBroadcastJoinThreshold", DENEMELER[ad])
-    df = kur()
+    df = kur(ad)
     t0 = time.time()
     df.collect()
     sure = time.time() - t0
     # Plan ağacı çalıştırmadan önceki hâliyle sayılır (AQE'nin çalışma sonrası metni ilk ve son planı birlikte
     # içerir, Exchange'ler iki kez sayılırdı). BroadcastExchange ayrı: küçük tablonun kopyalanması.
     agac = spark._jvm.org.apache.spark.sql.api.python.PythonSQLUtils.explainString(
-        kur()._jdf.queryExecution(), "formatted").split("\n\n")[0]
+        kur(ad)._jdf.queryExecution(), "formatted").split("\n\n")[0]
     join = re.findall(r"(BroadcastHashJoin|SortMergeJoin)", agac)
     exchange = len(re.findall(r"(?<!Broadcast)Exchange \(", agac))
     return sure, (join[0] if join else "?"), exchange
@@ -59,8 +60,8 @@ for tur in range(TUR):
         bilgi[ad] = (j, e)
 
 # B'nin planını da kanıt olarak sakla (A'nınki kanit/explain-1.txt)
-spark.conf.set("spark.sql.autoBroadcastJoinThreshold", "-1")
-plan_b = spark._jvm.org.apache.spark.sql.api.python.PythonSQLUtils.explainString(kur()._jdf.queryExecution(), "formatted")
+plan_b = spark._jvm.org.apache.spark.sql.api.python.PythonSQLUtils.explainString(
+    kur("B · sort-merge")._jdf.queryExecution(), "formatted")
 with open("/kit/kanit/explain-2-sortmerge.txt", "w", encoding="utf-8") as f:
     f.write(plan_b)
 spark.conf.set("spark.sql.autoBroadcastJoinThreshold", VARSAYILAN_ESIK)

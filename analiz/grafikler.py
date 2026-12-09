@@ -4,13 +4,16 @@
 Toplu işin küçültülmüş çıktısını (analiz/sonuc/*.csv, is/toplu_is.py yazar) okur, PNG çizer.
 Kendi bilgisayarınızda çalışır (pandas + matplotlib):
   python analiz/grafikler.py
-Çıktı: analiz/grafik-1-bolge-saat.png, analiz/grafik-2-model-anomali.png
+Çıktı: analiz/grafik-1-bolge-saat.png (S1), grafik-2-sensor-anomali.png (S2),
+       grafik-3-arizali-gun-saat.png (S2'nin zaman deseni)
 """
 from pathlib import Path
 import matplotlib
+import matplotlib.colors
 import matplotlib.ticker
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 KOK = Path(__file__).resolve().parent
@@ -65,26 +68,71 @@ def grafik1():
 
 
 def grafik2():
-    """S2 · sensör modeline göre anomali oranı (sensör tablosuyla join)."""
-    df = pd.read_csv(SONUC / "s2_model_anomali.csv").sort_values("anomali_yuzde")
-    fig, ax = plt.subplots(figsize=(8, 3.4), dpi=200)
-    ax.barh(df.model, df.anomali_yuzde, color=KATEGORIK[0], height=0.6)
-    for y, (v, n, s) in enumerate(zip(df.anomali_yuzde, df.anomali, df.sensor)):
-        ax.annotate(f"%{v:.2f}".replace(".", ",") + f"  ({n:,} anomali · {s} sensör)".replace(",", "."),
-                    xy=(v, y), xytext=(4, 0), textcoords="offset points", va="center", color=METIN, fontsize=9)
-    ax.set_xlim(0, df.anomali_yuzde.max() * 1.55)
-    ax.grid(axis="y", visible=False)
-    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.2f}".replace(".", ",")))
-    ax.set_xlabel("Anomali oranı (%) · titreşim ≥ 1,0")
-    ax.set_title("Şekil 2 · Sensör modeline göre anomali oranı (30 gün)", loc="left", fontsize=11, color=METIN)
+    """S2 · sensör başına anomali oranı, modele göre dağılmış (her nokta bir sensör)."""
+    df = pd.read_csv(SONUC / "s2_sensor_anomali.csv")
+    df["arizali"] = df.arizali.astype(str).str.lower() == "true"
+    modeller = ["TX-200", "SN-10", "KM-5", "TX-100", "SN-12"]
+    fig, ax = plt.subplots(figsize=(8, 4.2), dpi=200)
+    rng = np.random.default_rng(0)                     # yalnız noktaların yatay dağıtımı için (veri değil)
+    for etiket, maske, renk in [("normal sensör", ~df.arizali, KATEGORIK[0]), ("arızalı sensör", df.arizali, KATEGORIK[1])]:
+        d = df[maske]
+        x = d.model.map({m: i for i, m in enumerate(modeller)}) + rng.uniform(-0.22, 0.22, len(d))
+        ax.scatter(x, d.anomali_yuzde, s=22, color=renk, edgecolor="white", linewidth=0.8, label=etiket, zorder=3)
+    ax.axhline(1.0, color=IKINCIL, linewidth=1, linestyle=(0, (4, 3)), zorder=2)
+    ax.annotate("arızalı sınırı %1,0", xy=(4.45, 1.0), xytext=(0, 4), textcoords="offset points",
+                ha="right", color=IKINCIL, fontsize=8)
+    tx = df[df.model == "TX-200"]
+    ax.annotate(f"10 sensör · %{tx[tx.arizali].anomali_yuzde.min():.2f}–{tx[tx.arizali].anomali_yuzde.max():.2f}".replace(".", ","),
+                xy=(0.28, tx[tx.arizali].anomali_yuzde.mean()), color=METIN, fontsize=9, va="center")
+    ax.annotate(f"öteki 12 TX-200 · ortalama %{tx[~tx.arizali].anomali_yuzde.mean():.2f}".replace(".", ","),
+                xy=(0.28, 0.62), color=METIN, fontsize=9, va="center")
+    ax.set_xticks(range(len(modeller)), [f"{m}\n({(df.model == m).sum()} sensör)" for m in modeller])
+    ax.grid(axis="x", visible=False)
+    ax.set_ylim(0, 2.9)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.1f}".replace(".", ",")))
+    ax.set_ylabel("Anomali oranı (%) · titreşim ≥ 1,0")
+    ax.set_title("Şekil 2 · Sensör başına anomali oranı, modele göre (30 gün, her nokta bir sensör)",
+                 loc="left", fontsize=11, color=METIN)
+    ax.legend(loc="upper right", frameon=False, fontsize=8)
     fig.tight_layout()
-    fig.savefig(KOK / "grafik-2-model-anomali.png", bbox_inches="tight")
+    fig.savefig(KOK / "grafik-2-sensor-anomali.png", bbox_inches="tight")
     plt.close(fig)
-    tx = df.set_index("model").anomali_yuzde
-    print(f"Şekil 2: TX-200 %{tx['TX-200']:.2f} · öteki modellerin ortalaması %{tx.drop('TX-200').mean():.2f} "
-          f"· oran {tx['TX-200'] / tx.drop('TX-200').mean():.1f} kat")
+    m = pd.read_csv(SONUC / "s2_model_ayrimi.csv").set_index("model")
+    print(f"Şekil 2: arızalı {df.arizali.sum()} sensör %{df[df.arizali].anomali_yuzde.min()}–{df[df.arizali].anomali_yuzde.max()}, "
+          f"öteki {(~df.arizali).sum()} sensör %{df[~df.arizali].anomali_yuzde.min()}–{df[~df.arizali].anomali_yuzde.max()} · "
+          f"TX-200 hepsi %{m.loc['TX-200','yuzde_hepsi']}, arızalılar hariç %{m.loc['TX-200','yuzde_arizalilar_haric']}")
+
+
+def grafik3():
+    """S2'nin zaman deseni: arızalı sensörlerin anomalileri, gün × saat (UTC)."""
+    df = pd.read_csv(SONUC / "s2_arizali_gun_saat.csv")
+    tablo = df.pivot_table(index="tarih", columns="utc_saat", values="count", fill_value=0).reindex(columns=range(24), fill_value=0)
+    # Sıralı (tek renk, açıktan koyuya) mavi rampa: dataviz başvuru paletinin mavi basamakları
+    rampa = matplotlib.colors.LinearSegmentedColormap.from_list(
+        "mavi", ["#ffffff", "#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"])
+    fig, ax = plt.subplots(figsize=(8, 6.2), dpi=200)
+    im = ax.imshow(tablo.values, aspect="auto", cmap=rampa, vmin=0)
+    ax.set_xticks(range(0, 24, 3))
+    ax.set_yticks(range(0, len(tablo), 3), [str(g)[5:] for g in tablo.index[::3]])
+    ax.grid(False)
+    for k in ["left", "bottom"]:
+        ax.spines[k].set_visible(False)
+    ax.set_xlabel("Saat (UTC; Türkiye saati = UTC + 3)")
+    ax.set_ylabel("Gün (ay-gün)")
+    cb = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02)
+    cb.set_label("Anomali sayısı (10 arızalı sensör)", color=IKINCIL)
+    cb.outline.set_visible(False)
+    ax.set_title("Şekil 3 · Arızalı sensörlerde anomaliler her gün tek bir saatte toplanıyor",
+                 loc="left", fontsize=11, color=METIN)
+    fig.tight_layout()
+    fig.savefig(KOK / "grafik-3-arizali-gun-saat.png", bbox_inches="tight")
+    plt.close(fig)
+    pay = (tablo.max(axis=1) / tablo.sum(axis=1))
+    print(f"Şekil 3: en yoğun saatin günlük payı ortalama %{100 * pay.mean():.1f} (en düşük %{100 * pay.min():.1f}); "
+          f"tepe saat {tablo.idxmax(axis=1).nunique()} farklı saatte")
 
 
 if __name__ == "__main__":
     grafik1()
     grafik2()
+    grafik3()

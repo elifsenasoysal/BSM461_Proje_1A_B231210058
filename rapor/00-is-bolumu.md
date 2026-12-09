@@ -32,3 +32,20 @@ Ortak:
 - Push'tan önce `git pull --rebase`.
 - Commit mesajı: `<alan>: <ne>` (ör. `toplu: parquet kodek ölçümü`).
 - Ham veri ve büyük dosyalar depoya konmaz.
+
+## A'dan notlar (2026-12-09)
+
+A'nın bütün kararları gerekçeleriyle: [kararlar-A.md](kararlar-A.md). Sunum provasında herkes okusun; hoca soruyu kişiye yöneltebilir.
+
+**B için**
+- **Tekrar tanımı aynı olmalı.** Toplu hat tekrarı *birebir satır* karşılaştırmasıyla ayıklıyor. `(sensor_id, olay_zamani)` anahtarı kullanılsaydı aynı milisaniyeye düşen 5 farklı ölçüm de silinirdi (`kanit/a8-denetim.txt`). Akışta da aynı tanımı kullanın (bütün sütunlarla `dropDuplicates` + `withWatermark`). Farklı bir tanım seçerseniz gerekçesini yazın, yoksa iki hattın sayıları tutmaz.
+- **Bölüm anahtarı (Adım 7):** İskeletin "en büyük anahtarın payı" satırı hatalıydı: son 3 günün sayısını 30 günün toplamına bölüyordu. `toplu_is.py`'nin 7. bölümünde düzeltildi. `sensor_id` için en büyük ÷ ortalama 1,04, yani sıcak nokta yok (`kanit/a8-toplu.txt`). Öteki aday anahtarları (bolge, tarih) siz ölçün.
+- **Senaryo kartındaki çekişme:** Geç gelen olaylar 30 saniye ile 30 dakika arasında gecikiyor. Kaybı %1 altında tutmak ~28 dk watermark ister; uyarı ise 10 dk içinde istenmiş. Hangisinden ödün verdiğinizi yazın.
+- **Akış sorusu için desen:** 10 sensör (146–155) her gün tek bir saatte yoğun anomali üretiyor ve bu saat günden güne değişiyor (`analiz/grafik-3-arizali-gun-saat.png`). Sabit bir kural bunu yakalayamaz; "son N dakikada anomali oranı eşiği aşan sensör" türü bir akış sorusu yakalar.
+- **Veri kaybı:** sensor-153'ün ölçüm sayısı 9.949, öteki sensörler ~15.300 (`analiz/sonuc/s2_sensor_anomali.csv`, `olcum` sütunu). Yönergenin "sensör başına veri kaybı" / "hangi sensör sustu" deseni bu olabilir.
+- **Servis deposu (Z6) için toplu sonuçlar:** `s3a://islenmis/iot_sonuc/<soru>/` (Parquet) ve `analiz/sonuc/*.csv`.
+
+**C için**
+- **Z1:** Olay başına ~143,5 bayt ölçüldü (410,7 MiB / 3.000.000 satır). Kartın hızıyla ~186 GB ham JSON/gün eder. JSON/Parquet(zstd) oranı ~12, yani ~15 GB Parquet/gün (`rapor/kararlar-A.md` Karar 3). Kendi hesabınızla karşılaştırın.
+- **Z10:** Kirli veri tablosu hazır: `kanit/kirli-veri.csv`. Grafikler: `analiz/grafik-1…3`.
+- **Z11 adayları (A tarafı):** (1) olay kimliği yok, tekrar ayıklama bayt bayt aynılığa dayanıyor; (2) tek S3 düğümü, `docker compose stop s3` deneyini A yapacak; (3) nesne deposunda atomik yeniden adlandırma yok, yarım kalan Parquet yazması (Delta ile çözülüyor, Adım 10).

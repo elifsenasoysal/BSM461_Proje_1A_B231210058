@@ -1,80 +1,74 @@
 == Physical Plan ==
-AdaptiveSparkPlan (45)
+AdaptiveSparkPlan (38)
 +- == Final Plan ==
-   * Sort (28)
-   +- AQEShuffleRead (27)
-      +- ShuffleQueryStage (26), Statistics(sizeInBytes=280.0 B, rowCount=5)
-         +- Exchange (25)
-            +- * Project (24)
-               +- * HashAggregate (23)
-                  +- AQEShuffleRead (22)
-                     +- ShuffleQueryStage (21), Statistics(sizeInBytes=240.0 B, rowCount=5)
-                        +- Exchange (20)
-                           +- * HashAggregate (19)
-                              +- * HashAggregate (18)
-                                 +- AQEShuffleRead (17)
-                                    +- ShuffleQueryStage (16), Statistics(sizeInBytes=100.0 KiB, rowCount=1.60E+3)
-                                       +- Exchange (15)
-                                          +- * HashAggregate (14)
-                                             +- * Project (13)
-                                                +- * BroadcastHashJoin Inner BuildRight (12)
-                                                   :- * Project (4)
-                                                   :  +- * Filter (3)
-                                                   :     +- * ColumnarToRow (2)
-                                                   :        +- Scan parquet  (1)
-                                                   +- BroadcastQueryStage (11), Statistics(sizeInBytes=2.0 MiB, rowCount=200)
-                                                      +- BroadcastExchange (10)
-                                                         +- * Filter (9)
-                                                            +- TableCacheQueryStage (8), Statistics(sizeInBytes=7.8 KiB, rowCount=200)
-                                                               +- InMemoryTableScan (5)
-                                                                     +- InMemoryRelation (6)
-                                                                           +- Scan csv  (7)
+   * Sort (24)
+   +- AQEShuffleRead (23)
+      +- ShuffleQueryStage (22), Statistics(sizeInBytes=21.2 KiB, rowCount=200)
+         +- Exchange (21)
+            +- * Project (20)
+               +- * Project (19)
+                  +- * HashAggregate (18)
+                     +- AQEShuffleRead (17)
+                        +- ShuffleQueryStage (16), Statistics(sizeInBytes=144.6 KiB, rowCount=1.60E+3)
+                           +- Exchange (15)
+                              +- * HashAggregate (14)
+                                 +- * Project (13)
+                                    +- * BroadcastHashJoin Inner BuildRight (12)
+                                       :- * Project (4)
+                                       :  +- * Filter (3)
+                                       :     +- * ColumnarToRow (2)
+                                       :        +- Scan parquet  (1)
+                                       +- BroadcastQueryStage (11), Statistics(sizeInBytes=2.0 MiB, rowCount=200)
+                                          +- BroadcastExchange (10)
+                                             +- * Filter (9)
+                                                +- TableCacheQueryStage (8), Statistics(sizeInBytes=7.8 KiB, rowCount=200)
+                                                   +- InMemoryTableScan (5)
+                                                         +- InMemoryRelation (6)
+                                                               +- Scan csv  (7)
 +- == Initial Plan ==
-   Sort (44)
-   +- Exchange (43)
-      +- Project (42)
-         +- HashAggregate (41)
-            +- Exchange (40)
-               +- HashAggregate (39)
-                  +- HashAggregate (38)
-                     +- Exchange (37)
-                        +- HashAggregate (36)
-                           +- Project (35)
-                              +- BroadcastHashJoin Inner BuildRight (34)
-                                 :- Project (31)
-                                 :  +- Filter (30)
-                                 :     +- Scan parquet  (29)
-                                 +- BroadcastExchange (33)
-                                    +- Filter (32)
-                                       +- InMemoryTableScan (5)
-                                             +- InMemoryRelation (6)
-                                                   +- Scan csv  (7)
+   Sort (37)
+   +- Exchange (36)
+      +- Project (35)
+         +- Project (34)
+            +- HashAggregate (33)
+               +- Exchange (32)
+                  +- HashAggregate (31)
+                     +- Project (30)
+                        +- BroadcastHashJoin Inner BuildRight (29)
+                           :- Project (26)
+                           :  +- Filter (25)
+                           :     +- Scan parquet  (1)
+                           +- BroadcastExchange (28)
+                              +- Filter (27)
+                                 +- InMemoryTableScan (5)
+                                       +- InMemoryRelation (6)
+                                             +- Scan csv  (7)
 
 
 (1) Scan parquet 
-Output [3]: [sensor_id#2851, titresim#2856, tarih#2857]
+Output [4]: [sensor_id#2687, bolge#2689, titresim#2692, tarih#2693]
 Batched: true
 Location: InMemoryFileIndex [s3a://islenmis/iot]
 PushedFilters: [IsNotNull(titresim), IsNotNull(sensor_id)]
-ReadSchema: struct<sensor_id:string,titresim:double>
+ReadSchema: struct<sensor_id:string,bolge:string,titresim:double>
 
 (2) ColumnarToRow [codegen id : 2]
-Input [3]: [sensor_id#2851, titresim#2856, tarih#2857]
+Input [4]: [sensor_id#2687, bolge#2689, titresim#2692, tarih#2693]
 
 (3) Filter [codegen id : 2]
-Input [3]: [sensor_id#2851, titresim#2856, tarih#2857]
-Condition : (isnotnull(titresim#2856) AND isnotnull(sensor_id#2851))
+Input [4]: [sensor_id#2687, bolge#2689, titresim#2692, tarih#2693]
+Condition : (isnotnull(titresim#2692) AND isnotnull(sensor_id#2687))
 
 (4) Project [codegen id : 2]
-Output [2]: [sensor_id#2851, titresim#2856]
-Input [3]: [sensor_id#2851, titresim#2856, tarih#2857]
+Output [3]: [sensor_id#2687, bolge#2689, titresim#2692]
+Input [4]: [sensor_id#2687, bolge#2689, titresim#2692, tarih#2693]
 
 (5) InMemoryTableScan
-Output [2]: [sensor_id#62, model#64]
-Arguments: [sensor_id#62, model#64], [isnotnull(sensor_id#62)]
+Output [3]: [sensor_id#62, model#64, kurulum_yili#65]
+Arguments: [sensor_id#62, model#64, kurulum_yili#65], [isnotnull(sensor_id#62)]
 
 (6) InMemoryRelation
-Arguments: [sensor_id#62, bolge#63, model#64, kurulum_yili#65], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@490b95a9,StorageLevel(disk, memory, deserialized, 1 replicas),FileScan csv [sensor_id#62,bolge#63,model#64,kurulum_yili#65] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/iot/sensorler.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<sensor_id:string,bolge:string,model:string,kurulum_yili:int>
+Arguments: [sensor_id#62, bolge#63, model#64, kurulum_yili#65], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@46563297,StorageLevel(disk, memory, deserialized, 1 replicas),FileScan csv [sensor_id#62,bolge#63,model#64,kurulum_yili#65] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/iot/sensorler.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<sensor_id:string,bolge:string,model:string,kurulum_yili:int>
 ,None)
 
 (7) Scan csv 
@@ -84,185 +78,142 @@ Location: InMemoryFileIndex [s3a://ham/boyut/iot/sensorler.csv]
 ReadSchema: struct<sensor_id:string,bolge:string,model:string,kurulum_yili:int>
 
 (8) TableCacheQueryStage
-Output [2]: [sensor_id#62, model#64]
+Output [3]: [sensor_id#62, model#64, kurulum_yili#65]
 Arguments: 0
 
 (9) Filter [codegen id : 1]
-Input [2]: [sensor_id#62, model#64]
+Input [3]: [sensor_id#62, model#64, kurulum_yili#65]
 Condition : isnotnull(sensor_id#62)
 
 (10) BroadcastExchange
-Input [2]: [sensor_id#62, model#64]
-Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=1361]
+Input [3]: [sensor_id#62, model#64, kurulum_yili#65]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=1410]
 
 (11) BroadcastQueryStage
-Output [2]: [sensor_id#62, model#64]
+Output [3]: [sensor_id#62, model#64, kurulum_yili#65]
 Arguments: 1
 
 (12) BroadcastHashJoin [codegen id : 2]
-Left keys [1]: [sensor_id#2851]
+Left keys [1]: [sensor_id#2687]
 Right keys [1]: [sensor_id#62]
 Join type: Inner
 Join condition: None
 
 (13) Project [codegen id : 2]
-Output [3]: [sensor_id#2851, titresim#2856, model#64]
-Input [4]: [sensor_id#2851, titresim#2856, sensor_id#62, model#64]
+Output [5]: [sensor_id#2687, bolge#2689, titresim#2692, model#64, kurulum_yili#65]
+Input [6]: [sensor_id#2687, bolge#2689, titresim#2692, sensor_id#62, model#64, kurulum_yili#65]
 
 (14) HashAggregate [codegen id : 2]
-Input [3]: [sensor_id#2851, titresim#2856, model#64]
-Keys [2]: [model#64, sensor_id#2851]
-Functions [2]: [partial_count(1), partial_sum(cast((titresim#2856 >= 1.0) as int))]
-Aggregate Attributes [2]: [count(1)#2911L, sum(cast((titresim#2856 >= 1.0) as int))#2913L]
-Results [4]: [model#64, sensor_id#2851, count#3031L, sum#3033L]
+Input [5]: [sensor_id#2687, bolge#2689, titresim#2692, model#64, kurulum_yili#65]
+Keys [4]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65]
+Functions [2]: [partial_count(1), partial_sum(cast((titresim#2692 >= 1.0) as int))]
+Aggregate Attributes [2]: [count#2863L, sum#2864L]
+Results [6]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, count#2865L, sum#2866L]
 
 (15) Exchange
-Input [4]: [model#64, sensor_id#2851, count#3031L, sum#3033L]
-Arguments: hashpartitioning(model#64, sensor_id#2851, 8), ENSURE_REQUIREMENTS, [plan_id=1456]
+Input [6]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, count#2865L, sum#2866L]
+Arguments: hashpartitioning(sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, 8), ENSURE_REQUIREMENTS, [plan_id=1490]
 
 (16) ShuffleQueryStage
-Output [4]: [model#64, sensor_id#2851, count#3031L, sum#3033L]
+Output [6]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, count#2865L, sum#2866L]
 Arguments: 2
 
 (17) AQEShuffleRead
-Input [4]: [model#64, sensor_id#2851, count#3031L, sum#3033L]
+Input [6]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, count#2865L, sum#2866L]
 Arguments: coalesced
 
 (18) HashAggregate [codegen id : 3]
-Input [4]: [model#64, sensor_id#2851, count#3031L, sum#3033L]
-Keys [2]: [model#64, sensor_id#2851]
-Functions [2]: [merge_count(1), merge_sum(cast((titresim#2856 >= 1.0) as int))]
-Aggregate Attributes [2]: [count(1)#2911L, sum(cast((titresim#2856 >= 1.0) as int))#2913L]
-Results [4]: [model#64, sensor_id#2851, count#3031L, sum#3033L]
+Input [6]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, count#2865L, sum#2866L]
+Keys [4]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65]
+Functions [2]: [count(1), sum(cast((titresim#2692 >= 1.0) as int))]
+Aggregate Attributes [2]: [count(1)#2776L, sum(cast((titresim#2692 >= 1.0) as int))#2778L]
+Results [6]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, count(1)#2776L AS olcum#2777L, sum(cast((titresim#2692 >= 1.0) as int))#2778L AS anomali#2779L]
 
-(19) HashAggregate [codegen id : 3]
-Input [4]: [model#64, sensor_id#2851, count#3031L, sum#3033L]
-Keys [1]: [model#64]
-Functions [3]: [merge_count(1), merge_sum(cast((titresim#2856 >= 1.0) as int)), partial_count(distinct sensor_id#2851)]
-Aggregate Attributes [3]: [count(1)#2911L, sum(cast((titresim#2856 >= 1.0) as int))#2913L, count(sensor_id#2851)#2916L]
-Results [4]: [model#64, count#3031L, sum#3033L, count#3036L]
+(19) Project [codegen id : 3]
+Output [7]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L, round(((cast(anomali#2779L as double) / cast(olcum#2777L as double)) * 100.0), 3) AS anomali_yuzde#2786]
+Input [6]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L]
 
-(20) Exchange
-Input [4]: [model#64, count#3031L, sum#3033L, count#3036L]
-Arguments: hashpartitioning(model#64, 8), ENSURE_REQUIREMENTS, [plan_id=1510]
+(20) Project [codegen id : 3]
+Output [8]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L, anomali_yuzde#2786, (anomali_yuzde#2786 > 1.0) AS arizali#2794]
+Input [7]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L, anomali_yuzde#2786]
 
-(21) ShuffleQueryStage
-Output [4]: [model#64, count#3031L, sum#3033L, count#3036L]
+(21) Exchange
+Input [8]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L, anomali_yuzde#2786, arizali#2794]
+Arguments: rangepartitioning(anomali_yuzde#2786 DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=1543]
+
+(22) ShuffleQueryStage
+Output [8]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L, anomali_yuzde#2786, arizali#2794]
 Arguments: 3
 
-(22) AQEShuffleRead
-Input [4]: [model#64, count#3031L, sum#3033L, count#3036L]
+(23) AQEShuffleRead
+Input [8]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L, anomali_yuzde#2786, arizali#2794]
 Arguments: coalesced
 
-(23) HashAggregate [codegen id : 4]
-Input [4]: [model#64, count#3031L, sum#3033L, count#3036L]
-Keys [1]: [model#64]
-Functions [3]: [count(1), sum(cast((titresim#2856 >= 1.0) as int)), count(distinct sensor_id#2851)]
-Aggregate Attributes [3]: [count(1)#2911L, sum(cast((titresim#2856 >= 1.0) as int))#2913L, count(sensor_id#2851)#2916L]
-Results [4]: [model#64, count(1)#2911L AS olcum#2912L, sum(cast((titresim#2856 >= 1.0) as int))#2913L AS anomali#2914L, count(sensor_id#2851)#2916L AS sensor#2915L]
+(24) Sort [codegen id : 4]
+Input [8]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L, anomali_yuzde#2786, arizali#2794]
+Arguments: [anomali_yuzde#2786 DESC NULLS LAST], true, 0
 
-(24) Project [codegen id : 4]
-Output [5]: [model#64, olcum#2912L, anomali#2914L, sensor#2915L, round(((cast(anomali#2914L as double) / cast(olcum#2912L as double)) * 100.0), 3) AS anomali_yuzde#2921]
-Input [4]: [model#64, olcum#2912L, anomali#2914L, sensor#2915L]
+(25) Filter
+Input [4]: [sensor_id#2687, bolge#2689, titresim#2692, tarih#2693]
+Condition : (isnotnull(titresim#2692) AND isnotnull(sensor_id#2687))
 
-(25) Exchange
-Input [5]: [model#64, olcum#2912L, anomali#2914L, sensor#2915L, anomali_yuzde#2921]
-Arguments: rangepartitioning(anomali_yuzde#2921 DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=1548]
+(26) Project
+Output [3]: [sensor_id#2687, bolge#2689, titresim#2692]
+Input [4]: [sensor_id#2687, bolge#2689, titresim#2692, tarih#2693]
 
-(26) ShuffleQueryStage
-Output [5]: [model#64, olcum#2912L, anomali#2914L, sensor#2915L, anomali_yuzde#2921]
-Arguments: 4
-
-(27) AQEShuffleRead
-Input [5]: [model#64, olcum#2912L, anomali#2914L, sensor#2915L, anomali_yuzde#2921]
-Arguments: coalesced
-
-(28) Sort [codegen id : 5]
-Input [5]: [model#64, olcum#2912L, anomali#2914L, sensor#2915L, anomali_yuzde#2921]
-Arguments: [anomali_yuzde#2921 DESC NULLS LAST], true, 0
-
-(29) Scan parquet 
-Output [3]: [sensor_id#2851, titresim#2856, tarih#2857]
-Batched: true
-Location: InMemoryFileIndex [s3a://islenmis/iot]
-PushedFilters: [IsNotNull(titresim), IsNotNull(sensor_id)]
-ReadSchema: struct<sensor_id:string,titresim:double>
-
-(30) Filter
-Input [3]: [sensor_id#2851, titresim#2856, tarih#2857]
-Condition : (isnotnull(titresim#2856) AND isnotnull(sensor_id#2851))
-
-(31) Project
-Output [2]: [sensor_id#2851, titresim#2856]
-Input [3]: [sensor_id#2851, titresim#2856, tarih#2857]
-
-(32) Filter
-Input [2]: [sensor_id#62, model#64]
+(27) Filter
+Input [3]: [sensor_id#62, model#64, kurulum_yili#65]
 Condition : isnotnull(sensor_id#62)
 
-(33) BroadcastExchange
-Input [2]: [sensor_id#62, model#64]
-Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=1230]
+(28) BroadcastExchange
+Input [3]: [sensor_id#62, model#64, kurulum_yili#65]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=1301]
 
-(34) BroadcastHashJoin
-Left keys [1]: [sensor_id#2851]
+(29) BroadcastHashJoin
+Left keys [1]: [sensor_id#2687]
 Right keys [1]: [sensor_id#62]
 Join type: Inner
 Join condition: None
 
+(30) Project
+Output [5]: [sensor_id#2687, bolge#2689, titresim#2692, model#64, kurulum_yili#65]
+Input [6]: [sensor_id#2687, bolge#2689, titresim#2692, sensor_id#62, model#64, kurulum_yili#65]
+
+(31) HashAggregate
+Input [5]: [sensor_id#2687, bolge#2689, titresim#2692, model#64, kurulum_yili#65]
+Keys [4]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65]
+Functions [2]: [partial_count(1), partial_sum(cast((titresim#2692 >= 1.0) as int))]
+Aggregate Attributes [2]: [count#2863L, sum#2864L]
+Results [6]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, count#2865L, sum#2866L]
+
+(32) Exchange
+Input [6]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, count#2865L, sum#2866L]
+Arguments: hashpartitioning(sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, 8), ENSURE_REQUIREMENTS, [plan_id=1306]
+
+(33) HashAggregate
+Input [6]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, count#2865L, sum#2866L]
+Keys [4]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65]
+Functions [2]: [count(1), sum(cast((titresim#2692 >= 1.0) as int))]
+Aggregate Attributes [2]: [count(1)#2776L, sum(cast((titresim#2692 >= 1.0) as int))#2778L]
+Results [6]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, count(1)#2776L AS olcum#2777L, sum(cast((titresim#2692 >= 1.0) as int))#2778L AS anomali#2779L]
+
+(34) Project
+Output [7]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L, round(((cast(anomali#2779L as double) / cast(olcum#2777L as double)) * 100.0), 3) AS anomali_yuzde#2786]
+Input [6]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L]
+
 (35) Project
-Output [3]: [sensor_id#2851, titresim#2856, model#64]
-Input [4]: [sensor_id#2851, titresim#2856, sensor_id#62, model#64]
+Output [8]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L, anomali_yuzde#2786, (anomali_yuzde#2786 > 1.0) AS arizali#2794]
+Input [7]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L, anomali_yuzde#2786]
 
-(36) HashAggregate
-Input [3]: [sensor_id#2851, titresim#2856, model#64]
-Keys [2]: [model#64, sensor_id#2851]
-Functions [2]: [partial_count(1), partial_sum(cast((titresim#2856 >= 1.0) as int))]
-Aggregate Attributes [2]: [count(1)#2911L, sum(cast((titresim#2856 >= 1.0) as int))#2913L]
-Results [4]: [model#64, sensor_id#2851, count#3031L, sum#3033L]
+(36) Exchange
+Input [8]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L, anomali_yuzde#2786, arizali#2794]
+Arguments: rangepartitioning(anomali_yuzde#2786 DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=1311]
 
-(37) Exchange
-Input [4]: [model#64, sensor_id#2851, count#3031L, sum#3033L]
-Arguments: hashpartitioning(model#64, sensor_id#2851, 8), ENSURE_REQUIREMENTS, [plan_id=1235]
+(37) Sort
+Input [8]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L, anomali_yuzde#2786, arizali#2794]
+Arguments: [anomali_yuzde#2786 DESC NULLS LAST], true, 0
 
-(38) HashAggregate
-Input [4]: [model#64, sensor_id#2851, count#3031L, sum#3033L]
-Keys [2]: [model#64, sensor_id#2851]
-Functions [2]: [merge_count(1), merge_sum(cast((titresim#2856 >= 1.0) as int))]
-Aggregate Attributes [2]: [count(1)#2911L, sum(cast((titresim#2856 >= 1.0) as int))#2913L]
-Results [4]: [model#64, sensor_id#2851, count#3031L, sum#3033L]
-
-(39) HashAggregate
-Input [4]: [model#64, sensor_id#2851, count#3031L, sum#3033L]
-Keys [1]: [model#64]
-Functions [3]: [merge_count(1), merge_sum(cast((titresim#2856 >= 1.0) as int)), partial_count(distinct sensor_id#2851)]
-Aggregate Attributes [3]: [count(1)#2911L, sum(cast((titresim#2856 >= 1.0) as int))#2913L, count(sensor_id#2851)#2916L]
-Results [4]: [model#64, count#3031L, sum#3033L, count#3036L]
-
-(40) Exchange
-Input [4]: [model#64, count#3031L, sum#3033L, count#3036L]
-Arguments: hashpartitioning(model#64, 8), ENSURE_REQUIREMENTS, [plan_id=1239]
-
-(41) HashAggregate
-Input [4]: [model#64, count#3031L, sum#3033L, count#3036L]
-Keys [1]: [model#64]
-Functions [3]: [count(1), sum(cast((titresim#2856 >= 1.0) as int)), count(distinct sensor_id#2851)]
-Aggregate Attributes [3]: [count(1)#2911L, sum(cast((titresim#2856 >= 1.0) as int))#2913L, count(sensor_id#2851)#2916L]
-Results [4]: [model#64, count(1)#2911L AS olcum#2912L, sum(cast((titresim#2856 >= 1.0) as int))#2913L AS anomali#2914L, count(sensor_id#2851)#2916L AS sensor#2915L]
-
-(42) Project
-Output [5]: [model#64, olcum#2912L, anomali#2914L, sensor#2915L, round(((cast(anomali#2914L as double) / cast(olcum#2912L as double)) * 100.0), 3) AS anomali_yuzde#2921]
-Input [4]: [model#64, olcum#2912L, anomali#2914L, sensor#2915L]
-
-(43) Exchange
-Input [5]: [model#64, olcum#2912L, anomali#2914L, sensor#2915L, anomali_yuzde#2921]
-Arguments: rangepartitioning(anomali_yuzde#2921 DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=1243]
-
-(44) Sort
-Input [5]: [model#64, olcum#2912L, anomali#2914L, sensor#2915L, anomali_yuzde#2921]
-Arguments: [anomali_yuzde#2921 DESC NULLS LAST], true, 0
-
-(45) AdaptiveSparkPlan
-Output [5]: [model#64, olcum#2912L, anomali#2914L, sensor#2915L, anomali_yuzde#2921]
+(38) AdaptiveSparkPlan
+Output [8]: [sensor_id#2687, bolge#2689, model#64, kurulum_yili#65, olcum#2777L, anomali#2779L, anomali_yuzde#2786, arizali#2794]
 Arguments: isFinalPlan=true
 

@@ -1,0 +1,5 @@
+1. tekrar · ham satır 3,000,000 · birebir aynı satır fazlası 6,003 · (sensor_id, olay_zamani) anahtarına göre fazlası 6,006 (sensor_id dolu satırlarda)
+   birebir tekrarlar atıldıktan sonra aynı anahtarı paylaşan FARKLI satır çifti: 5
+2. aralık · sıcaklık 4.31–75.34 °C · nem 32.3–74.4 · titreşim 0.0–4.0 · zaman 2026-11-09 00:00:00.112000 – 2026-12-08 23:59:58.615000 · 200 sensör
+3. anomali · sensör medyanından > 10 °C sapma: titreşim normal 0 · titreşim ≥ 1 12,088 · titreşim ≥ 1 ama sıcaklık normal 0
+4. gün sınırı · Türkiye gününe göre başka tarih klasörüne düşen satır: %12.5

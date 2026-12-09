@@ -1,57 +1,55 @@
 == Physical Plan ==
-AdaptiveSparkPlan (22)
-+- Sort (21)
-   +- Exchange (20)
-      +- Project (19)
-         +- HashAggregate (18)
-            +- Exchange (17)
-               +- HashAggregate (16)
-                  +- HashAggregate (15)
-                     +- HashAggregate (14)
-                        +- Project (13)
-                           +- SortMergeJoin Inner (12)
-                              :- Sort (5)
-                              :  +- Exchange (4)
-                              :     +- Project (3)
-                              :        +- Filter (2)
-                              :           +- Scan parquet  (1)
-                              +- Sort (11)
-                                 +- Exchange (10)
-                                    +- Filter (9)
-                                       +- InMemoryTableScan (6)
-                                             +- InMemoryRelation (7)
-                                                   +- Scan csv  (8)
+AdaptiveSparkPlan (20)
++- Sort (19)
+   +- Exchange (18)
+      +- Project (17)
+         +- Project (16)
+            +- HashAggregate (15)
+               +- HashAggregate (14)
+                  +- Project (13)
+                     +- SortMergeJoin Inner (12)
+                        :- Sort (5)
+                        :  +- Exchange (4)
+                        :     +- Project (3)
+                        :        +- Filter (2)
+                        :           +- Scan parquet  (1)
+                        +- Sort (11)
+                           +- Exchange (10)
+                              +- Filter (9)
+                                 +- InMemoryTableScan (6)
+                                       +- InMemoryRelation (7)
+                                             +- Scan csv  (8)
 
 
 (1) Scan parquet 
-Output [3]: [sensor_id#3957, titresim#3962, tarih#3963]
+Output [4]: [sensor_id#3759, bolge#3761, titresim#3764, tarih#3765]
 Batched: true
 Location: InMemoryFileIndex [s3a://islenmis/iot]
 PushedFilters: [IsNotNull(titresim), IsNotNull(sensor_id)]
-ReadSchema: struct<sensor_id:string,titresim:double>
+ReadSchema: struct<sensor_id:string,bolge:string,titresim:double>
 
 (2) Filter
-Input [3]: [sensor_id#3957, titresim#3962, tarih#3963]
-Condition : (isnotnull(titresim#3962) AND isnotnull(sensor_id#3957))
+Input [4]: [sensor_id#3759, bolge#3761, titresim#3764, tarih#3765]
+Condition : (isnotnull(titresim#3764) AND isnotnull(sensor_id#3759))
 
 (3) Project
-Output [2]: [sensor_id#3957, titresim#3962]
-Input [3]: [sensor_id#3957, titresim#3962, tarih#3963]
+Output [3]: [sensor_id#3759, bolge#3761, titresim#3764]
+Input [4]: [sensor_id#3759, bolge#3761, titresim#3764, tarih#3765]
 
 (4) Exchange
-Input [2]: [sensor_id#3957, titresim#3962]
-Arguments: hashpartitioning(sensor_id#3957, 8), ENSURE_REQUIREMENTS, [plan_id=5662]
+Input [3]: [sensor_id#3759, bolge#3761, titresim#3764]
+Arguments: hashpartitioning(sensor_id#3759, 8), ENSURE_REQUIREMENTS, [plan_id=4592]
 
 (5) Sort
-Input [2]: [sensor_id#3957, titresim#3962]
-Arguments: [sensor_id#3957 ASC NULLS FIRST], false, 0
+Input [3]: [sensor_id#3759, bolge#3761, titresim#3764]
+Arguments: [sensor_id#3759 ASC NULLS FIRST], false, 0
 
 (6) InMemoryTableScan
-Output [2]: [sensor_id#17, model#19]
-Arguments: [sensor_id#17, model#19], [isnotnull(sensor_id#17)]
+Output [3]: [sensor_id#17, model#19, kurulum_yili#20]
+Arguments: [sensor_id#17, model#19, kurulum_yili#20], [isnotnull(sensor_id#17)]
 
 (7) InMemoryRelation
-Arguments: [sensor_id#17, bolge#18, model#19, kurulum_yili#20], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@5822e499,StorageLevel(disk, memory, deserialized, 1 replicas),FileScan csv [sensor_id#17,bolge#18,model#19,kurulum_yili#20] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/iot/sensorler.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<sensor_id:string,bolge:string,model:string,kurulum_yili:int>
+Arguments: [sensor_id#17, bolge#18, model#19, kurulum_yili#20], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@484bfefd,StorageLevel(disk, memory, deserialized, 1 replicas),FileScan csv [sensor_id#17,bolge#18,model#19,kurulum_yili#20] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/iot/sensorler.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<sensor_id:string,bolge:string,model:string,kurulum_yili:int>
 ,None)
 
 (8) Scan csv 
@@ -61,72 +59,58 @@ Location: InMemoryFileIndex [s3a://ham/boyut/iot/sensorler.csv]
 ReadSchema: struct<sensor_id:string,bolge:string,model:string,kurulum_yili:int>
 
 (9) Filter
-Input [2]: [sensor_id#17, model#19]
+Input [3]: [sensor_id#17, model#19, kurulum_yili#20]
 Condition : isnotnull(sensor_id#17)
 
 (10) Exchange
-Input [2]: [sensor_id#17, model#19]
-Arguments: hashpartitioning(sensor_id#17, 8), ENSURE_REQUIREMENTS, [plan_id=5663]
+Input [3]: [sensor_id#17, model#19, kurulum_yili#20]
+Arguments: hashpartitioning(sensor_id#17, 8), ENSURE_REQUIREMENTS, [plan_id=4593]
 
 (11) Sort
-Input [2]: [sensor_id#17, model#19]
+Input [3]: [sensor_id#17, model#19, kurulum_yili#20]
 Arguments: [sensor_id#17 ASC NULLS FIRST], false, 0
 
 (12) SortMergeJoin
-Left keys [1]: [sensor_id#3957]
+Left keys [1]: [sensor_id#3759]
 Right keys [1]: [sensor_id#17]
 Join type: Inner
 Join condition: None
 
 (13) Project
-Output [3]: [sensor_id#3957, titresim#3962, model#19]
-Input [4]: [sensor_id#3957, titresim#3962, sensor_id#17, model#19]
+Output [5]: [sensor_id#3759, bolge#3761, titresim#3764, model#19, kurulum_yili#20]
+Input [6]: [sensor_id#3759, bolge#3761, titresim#3764, sensor_id#17, model#19, kurulum_yili#20]
 
 (14) HashAggregate
-Input [3]: [sensor_id#3957, titresim#3962, model#19]
-Keys [2]: [model#19, sensor_id#3957]
-Functions [2]: [partial_count(1), partial_sum(cast((titresim#3962 >= 1.0) as int))]
-Aggregate Attributes [2]: [count(1)#3990L, sum(cast((titresim#3962 >= 1.0) as int))#3992L]
-Results [4]: [model#19, sensor_id#3957, count#4067L, sum#4069L]
+Input [5]: [sensor_id#3759, bolge#3761, titresim#3764, model#19, kurulum_yili#20]
+Keys [4]: [sensor_id#3759, bolge#3761, model#19, kurulum_yili#20]
+Functions [2]: [partial_count(1), partial_sum(cast((titresim#3764 >= 1.0) as int))]
+Aggregate Attributes [2]: [count#3882L, sum#3883L]
+Results [6]: [sensor_id#3759, bolge#3761, model#19, kurulum_yili#20, count#3884L, sum#3885L]
 
 (15) HashAggregate
-Input [4]: [model#19, sensor_id#3957, count#4067L, sum#4069L]
-Keys [2]: [model#19, sensor_id#3957]
-Functions [2]: [merge_count(1), merge_sum(cast((titresim#3962 >= 1.0) as int))]
-Aggregate Attributes [2]: [count(1)#3990L, sum(cast((titresim#3962 >= 1.0) as int))#3992L]
-Results [4]: [model#19, sensor_id#3957, count#4067L, sum#4069L]
+Input [6]: [sensor_id#3759, bolge#3761, model#19, kurulum_yili#20, count#3884L, sum#3885L]
+Keys [4]: [sensor_id#3759, bolge#3761, model#19, kurulum_yili#20]
+Functions [2]: [count(1), sum(cast((titresim#3764 >= 1.0) as int))]
+Aggregate Attributes [2]: [count(1)#3795L, sum(cast((titresim#3764 >= 1.0) as int))#3797L]
+Results [6]: [sensor_id#3759, bolge#3761, model#19, kurulum_yili#20, count(1)#3795L AS olcum#3796L, sum(cast((titresim#3764 >= 1.0) as int))#3797L AS anomali#3798L]
 
-(16) HashAggregate
-Input [4]: [model#19, sensor_id#3957, count#4067L, sum#4069L]
-Keys [1]: [model#19]
-Functions [3]: [merge_count(1), merge_sum(cast((titresim#3962 >= 1.0) as int)), partial_count(distinct sensor_id#3957)]
-Aggregate Attributes [3]: [count(1)#3990L, sum(cast((titresim#3962 >= 1.0) as int))#3992L, count(sensor_id#3957)#3995L]
-Results [4]: [model#19, count#4067L, sum#4069L, count#4072L]
+(16) Project
+Output [7]: [sensor_id#3759, bolge#3761, model#19, kurulum_yili#20, olcum#3796L, anomali#3798L, round(((cast(anomali#3798L as double) / cast(olcum#3796L as double)) * 100.0), 3) AS anomali_yuzde#3805]
+Input [6]: [sensor_id#3759, bolge#3761, model#19, kurulum_yili#20, olcum#3796L, anomali#3798L]
 
-(17) Exchange
-Input [4]: [model#19, count#4067L, sum#4069L, count#4072L]
-Arguments: hashpartitioning(model#19, 8), ENSURE_REQUIREMENTS, [plan_id=5672]
+(17) Project
+Output [8]: [sensor_id#3759, bolge#3761, model#19, kurulum_yili#20, olcum#3796L, anomali#3798L, anomali_yuzde#3805, (anomali_yuzde#3805 > 1.0) AS arizali#3813]
+Input [7]: [sensor_id#3759, bolge#3761, model#19, kurulum_yili#20, olcum#3796L, anomali#3798L, anomali_yuzde#3805]
 
-(18) HashAggregate
-Input [4]: [model#19, count#4067L, sum#4069L, count#4072L]
-Keys [1]: [model#19]
-Functions [3]: [count(1), sum(cast((titresim#3962 >= 1.0) as int)), count(distinct sensor_id#3957)]
-Aggregate Attributes [3]: [count(1)#3990L, sum(cast((titresim#3962 >= 1.0) as int))#3992L, count(sensor_id#3957)#3995L]
-Results [4]: [model#19, count(1)#3990L AS olcum#3991L, sum(cast((titresim#3962 >= 1.0) as int))#3992L AS anomali#3993L, count(sensor_id#3957)#3995L AS sensor#3994L]
+(18) Exchange
+Input [8]: [sensor_id#3759, bolge#3761, model#19, kurulum_yili#20, olcum#3796L, anomali#3798L, anomali_yuzde#3805, arizali#3813]
+Arguments: rangepartitioning(anomali_yuzde#3805 DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=4603]
 
-(19) Project
-Output [5]: [model#19, olcum#3991L, anomali#3993L, sensor#3994L, round(((cast(anomali#3993L as double) / cast(olcum#3991L as double)) * 100.0), 3) AS anomali_yuzde#4000]
-Input [4]: [model#19, olcum#3991L, anomali#3993L, sensor#3994L]
+(19) Sort
+Input [8]: [sensor_id#3759, bolge#3761, model#19, kurulum_yili#20, olcum#3796L, anomali#3798L, anomali_yuzde#3805, arizali#3813]
+Arguments: [anomali_yuzde#3805 DESC NULLS LAST], true, 0
 
-(20) Exchange
-Input [5]: [model#19, olcum#3991L, anomali#3993L, sensor#3994L, anomali_yuzde#4000]
-Arguments: rangepartitioning(anomali_yuzde#4000 DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=5676]
-
-(21) Sort
-Input [5]: [model#19, olcum#3991L, anomali#3993L, sensor#3994L, anomali_yuzde#4000]
-Arguments: [anomali_yuzde#4000 DESC NULLS LAST], true, 0
-
-(22) AdaptiveSparkPlan
-Output [5]: [model#19, olcum#3991L, anomali#3993L, sensor#3994L, anomali_yuzde#4000]
+(20) AdaptiveSparkPlan
+Output [8]: [sensor_id#3759, bolge#3761, model#19, kurulum_yili#20, olcum#3796L, anomali#3798L, anomali_yuzde#3805, arizali#3813]
 Arguments: isFinalPlan=false
 

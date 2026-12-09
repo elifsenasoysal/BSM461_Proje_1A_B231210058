@@ -37,7 +37,10 @@ docker compose exec spark spark-submit is/a6_duzen.py --ters
 # 6) Adım 8: performans kararı (broadcast ↔ sort-merge join) → kanit/a8-performans.txt
 docker compose exec spark spark-submit is/a8_performans.py
 
-# 7) Grafikler (kendi bilgisayarınızda, pandas + matplotlib) → analiz/grafik-*.png
+# 7) Kararların denetimi (tekrar tanımı, değer aralıkları, anomali tanımı, gün sınırı) → kanit/a8-denetim.txt
+docker compose exec araclar python analiz/a8_denetim.py
+
+# 8) Grafikler (kendi bilgisayarınızda, pandas + matplotlib) → analiz/grafik-*.png
 python analiz/grafikler.py
 ```
 

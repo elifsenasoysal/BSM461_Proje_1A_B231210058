@@ -1,0 +1,8 @@
+kusur,ham_satir_tekrarlar_dahil,tekrar_sonrasi,etkilenen,karar
+birebir tekrar eden satır,6003,0,6003,biri atıldı (fazladan kopya)
+sensor_id eksik ya da boş,1229,1227,1227,karantina (sensöre bağlanamaz)
+bolge eksik ya da boş,1192,1190,1190,düzeltildi (sensör tablosundan)
+sicaklik eksik ya da boş,1208,1206,1206,tutuldu (yalnız bu ölçümün ortalamasına girmez)
+nem eksik ya da boş,1151,1150,1150,tutuldu
+titresim eksik ya da boş,1132,1129,1129,tutuldu
+toplam ham satır,3000000,2993997,,temiz 2992770 · karantina 1227 · çelişki 0
