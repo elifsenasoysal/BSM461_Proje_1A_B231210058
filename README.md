@@ -26,13 +26,19 @@ docker compose exec araclar python araclar/senaryo.py --grup B231210058 --sablon
 # 3) Toplu (geçmiş) veri → s3://ham/iot/tarih=…/ ve boyut tablosu s3://ham/boyut/iot/
 docker compose exec araclar python araclar/uretici.py --grup B231210058 --sablon iot --toplu 3000000 --gun 30
 
-# 4) Toplu hat
+# 4) Toplu hat: temizleme, Parquet + Delta, iki toplu soru, explain → kanit/a8-toplu.txt, kanit/explain-1.txt, analiz/sonuc/
 docker compose exec spark spark-submit is/toplu_is.py --sablon iot
 
 # 5) Adım 6 ölçümleri (biçim, kodek, dosya sayısı, kirli veri, dosya düzeni) → kanit/olcum/olcum-A.csv
 docker compose exec spark spark-submit is/a6_olcum.py
 docker compose exec spark spark-submit is/a6_duzen.py
 docker compose exec spark spark-submit is/a6_duzen.py --ters
+
+# 6) Adım 8: performans kararı (broadcast ↔ sort-merge join) → kanit/a8-performans.txt
+docker compose exec spark spark-submit is/a8_performans.py
+
+# 7) Grafikler (kendi bilgisayarınızda, pandas + matplotlib) → analiz/grafik-*.png
+python analiz/grafikler.py
 ```
 
 _(Akış hattı, servis deposu ve pano adımları eklendikçe bu bölüm tamamlanacak.)_

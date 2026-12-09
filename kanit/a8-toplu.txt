@@ -1,0 +1,106 @@
+ham satır: 3,000,000   (4.9 s)
+
+titreşim dağılımı (kova alt sınırı · satır):
+    0.00   2,506,218
+    0.25     480,531
+    1.50       1,185
+    1.75       1,233
+    2.00       1,200
+    2.25       1,196
+    2.50       1,201
+    2.75       1,296
+    3.00       1,205
+    3.25       1,220
+    3.50       1,210
+    3.75       1,171
+    4.00           2
+→ anomali eşiği: titresim ≥ 1.0 (0,5–1,5 arası boş)
+
+kirli veri kararı:
+   birebir tekrar (atıldı)                      6,003
+   sensor_id yok (karantina)                    1,227
+   bolge yok (sensör tablosundan düzeltildi)    1,190   (bolge'si olan satırlarda tabloyla çelişki: 0)
+   sicaklik / nem / titresim yok (tutuldu)    1,206 / 1,150 / 1,129
+   temiz satır                                2,992,770
+
+Parquet yazıldı: s3a://islenmis/iot/   (15.4 s) · karantina: s3a://islenmis/iot_karantina/
+Delta sürümleri (son 5):
+   3  2026-12-09 13:53:59  WRITE
+   2  2026-12-09 13:52:19  WRITE
+   1  2026-12-09 13:47:20  WRITE
+   0  2026-12-09 13:38:16  WRITE
+
+s1_bolge_saat: 168 satır (2.00 s)
+
+s2_model_anomali: 5 satır (1.48 s)
+   TX-200 · 325885 · 4048 · 22 · 1.242
+   SN-10 · 731545 · 2247 · 49 · 0.307
+   KM-5 · 814832 · 2480 · 54 · 0.304
+   TX-100 · 518332 · 1564 · 35 · 0.302
+   SN-12 · 601047 · 1755 · 40 · 0.292
+
+s2_sensor_ilk10: 10 satır (0.74 s)
+   sensor-148 · 386 · Ege · TX-200 · 2025
+   sensor-150 · 377 · İç Anadolu · TX-200 · 2018
+   sensor-155 · 372 · Ege · TX-200 · 2018
+   sensor-146 · 364 · Güneydoğu · TX-200 · 2020
+   sensor-154 · 360 · Marmara · TX-200 · 2021
+   sensor-147 · 351 · Marmara · TX-200 · 2022
+   sensor-149 · 351 · Akdeniz · TX-200 · 2022
+   sensor-151 · 348 · Karadeniz · TX-200 · 2020
+   sensor-152 · 346 · Doğu Anadolu · TX-200 · 2023
+   sensor-153 · 230 · Güneydoğu · TX-200 · 2022
+
+S2 planı → kanit/explain-1.txt
+   AdaptiveSparkPlan (45)
+   +- == Final Plan ==
+      * Sort (28)
+      +- AQEShuffleRead (27)
+         +- ShuffleQueryStage (26), Statistics(sizeInBytes=280.0 B, rowCount=5)
+            +- Exchange (25)
+               +- * Project (24)
+                  +- * HashAggregate (23)
+                     +- AQEShuffleRead (22)
+                        +- ShuffleQueryStage (21), Statistics(sizeInBytes=240.0 B, rowCount=5)
+                           +- Exchange (20)
+                              +- * HashAggregate (19)
+                                 +- * HashAggregate (18)
+                                    +- AQEShuffleRead (17)
+                                       +- ShuffleQueryStage (16), Statistics(sizeInBytes=100.0 KiB, rowCount=1.60E+3)
+                                          +- Exchange (15)
+                                             +- * HashAggregate (14)
+                                                +- * Project (13)
+                                                   +- * BroadcastHashJoin Inner BuildRight (12)
+                                                      :- * Project (4)
+                                                      :  +- * Filter (3)
+                                                      :     +- * ColumnarToRow (2)
+                                                      :        +- Scan parquet  (1)
+                                                      +- BroadcastQueryStage (11), Statistics(sizeInBytes=2.0 MiB, rowCount=200)
+                                                         +- BroadcastExchange (10)
+                                                            +- * Filter (9)
+                                                               +- TableCacheQueryStage (8), Statistics(sizeInBytes=7.8 KiB, rowCount=200)
+                                                                  +- InMemoryTableScan (5)
+                                                                        +- InMemoryRelation (6)
+                                                                              +- Scan csv  (7)
+   +- == Initial Plan ==
+      Sort (44)
+      +- Exchange (43)
+         +- Project (42)
+            +- HashAggregate (41)
+               +- Exchange (40)
+                  +- HashAggregate (39)
+                     +- HashAggregate (38)
+                        +- Exchange (37)
+                           +- HashAggregate (36)
+                              +- Project (35)
+                                 +- BroadcastHashJoin Inner BuildRight (34)
+                                    :- Project (31)
+                                    :  +- Filter (30)
+                                    :     +- Scan parquet  (29)
+                                    +- BroadcastExchange (33)
+                                       +- Filter (32)
+                                          +- InMemoryTableScan (5)
+                                                +- InMemoryRelation (6)
+                                                      +- Scan csv  (7)
+
+sensor_id çarpıklığı: en büyük anahtar %0.52 (eşit dağılımda %0.50) · en büyük ÷ ortalama 1.04

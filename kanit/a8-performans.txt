@@ -1,0 +1,4 @@
+S2 join stratejisi · 5 tur, sıra her turda değişiyor (ısınma turu sayılmadı)
+   A · broadcast    ortalama 0.58 s · ortanca 0.51 s · BroadcastHashJoin · 3 Exchange · çalıştırmalar: 0.79 / 0.49 / 0.51 / 0.62 / 0.50
+   B · sort-merge   ortalama 1.19 s · ortanca 1.15 s · SortMergeJoin · 4 Exchange · çalıştırmalar: 1.42 / 1.15 / 0.84 / 1.04 / 1.47
+   fark: sort-merge broadcast'ten 2.03 kat uzun (+0.60 s)

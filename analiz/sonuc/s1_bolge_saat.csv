@@ -1,0 +1,169 @@
+bolge,tr_saat,ort_sicaklik,olcum
+Akdeniz,0,26.41,17890
+Akdeniz,1,25.78,17932
+Akdeniz,2,25.38,18089
+Akdeniz,3,25.23,17952
+Akdeniz,4,25.36,17638
+Akdeniz,5,25.79,17935
+Akdeniz,6,26.41,18146
+Akdeniz,7,27.23,17973
+Akdeniz,8,28.21,17781
+Akdeniz,9,29.24,18147
+Akdeniz,10,30.26,17844
+Akdeniz,11,31.24,18035
+Akdeniz,12,32.08,18044
+Akdeniz,13,32.7,18168
+Akdeniz,14,33.1,17649
+Akdeniz,15,33.23,17888
+Akdeniz,16,33.1,17956
+Akdeniz,17,32.7,17929
+Akdeniz,18,32.06,17699
+Akdeniz,19,31.24,17878
+Akdeniz,20,30.27,18027
+Akdeniz,21,29.24,17839
+Akdeniz,22,28.2,18199
+Akdeniz,23,27.23,17790
+Doğu Anadolu,0,9.25,17164
+Doğu Anadolu,1,8.63,17372
+Doğu Anadolu,2,8.23,17177
+Doğu Anadolu,3,8.1,17236
+Doğu Anadolu,4,8.22,17186
+Doğu Anadolu,5,8.64,17303
+Doğu Anadolu,6,9.27,17251
+Doğu Anadolu,7,10.12,17227
+Doğu Anadolu,8,11.07,17121
+Doğu Anadolu,9,12.1,17400
+Doğu Anadolu,10,13.12,17285
+Doğu Anadolu,11,14.09,17288
+Doğu Anadolu,12,14.92,17185
+Doğu Anadolu,13,15.55,17504
+Doğu Anadolu,14,15.97,17153
+Doğu Anadolu,15,16.09,17142
+Doğu Anadolu,16,15.97,17350
+Doğu Anadolu,17,15.55,17404
+Doğu Anadolu,18,14.93,17249
+Doğu Anadolu,19,14.09,17136
+Doğu Anadolu,20,13.15,17441
+Doğu Anadolu,21,12.09,17401
+Doğu Anadolu,22,11.06,17529
+Doğu Anadolu,23,10.09,17338
+Ege,0,20.95,17769
+Ege,1,20.32,18400
+Ege,2,19.91,17896
+Ege,3,19.78,18131
+Ege,4,19.91,18114
+Ege,5,20.31,17971
+Ege,6,20.95,17908
+Ege,7,21.78,18078
+Ege,8,22.75,17839
+Ege,9,23.77,17966
+Ege,10,24.82,18246
+Ege,11,25.78,18096
+Ege,12,26.6,17870
+Ege,13,27.25,18432
+Ege,14,27.64,18270
+Ege,15,27.79,18235
+Ege,16,27.64,18039
+Ege,17,27.24,18348
+Ege,18,26.6,18334
+Ege,19,25.78,18032
+Ege,20,24.82,18220
+Ege,21,23.77,18159
+Ege,22,22.75,18332
+Ege,23,21.76,18151
+Güneydoğu,0,28.13,17246
+Güneydoğu,1,27.49,17114
+Güneydoğu,2,27.09,17311
+Güneydoğu,3,26.95,17202
+Güneydoğu,4,27.08,17376
+Güneydoğu,5,27.5,17358
+Güneydoğu,6,28.12,17093
+Güneydoğu,7,28.94,17443
+Güneydoğu,8,29.9,17154
+Güneydoğu,9,30.96,17381
+Güneydoğu,10,31.98,16986
+Güneydoğu,11,32.95,17219
+Güneydoğu,12,33.78,17274
+Güneydoğu,13,34.4,17267
+Güneydoğu,14,34.81,17397
+Güneydoğu,15,34.96,17220
+Güneydoğu,16,34.83,17346
+Güneydoğu,17,34.41,17242
+Güneydoğu,18,33.78,17355
+Güneydoğu,19,32.96,17429
+Güneydoğu,20,32.0,17401
+Güneydoğu,21,30.95,17173
+Güneydoğu,22,29.91,17107
+Güneydoğu,23,28.95,17293
+Karadeniz,0,14.48,18087
+Karadeniz,1,13.83,17992
+Karadeniz,2,13.45,18149
+Karadeniz,3,13.3,18147
+Karadeniz,4,13.45,18068
+Karadeniz,5,13.83,18312
+Karadeniz,6,14.47,17864
+Karadeniz,7,15.31,17978
+Karadeniz,8,16.28,18037
+Karadeniz,9,17.3,18022
+Karadeniz,10,18.33,18221
+Karadeniz,11,19.29,18067
+Karadeniz,12,20.13,18272
+Karadeniz,13,20.76,18131
+Karadeniz,14,21.15,18060
+Karadeniz,15,21.31,18278
+Karadeniz,16,21.17,18112
+Karadeniz,17,20.77,17826
+Karadeniz,18,20.14,18150
+Karadeniz,19,19.29,18023
+Karadeniz,20,18.34,17834
+Karadeniz,21,17.3,18379
+Karadeniz,22,16.25,18091
+Karadeniz,23,15.3,18064
+Marmara,0,18.87,17612
+Marmara,1,18.24,17588
+Marmara,2,17.85,17474
+Marmara,3,17.7,17424
+Marmara,4,17.85,17670
+Marmara,5,18.24,17677
+Marmara,6,18.86,17199
+Marmara,7,19.69,17560
+Marmara,8,20.66,17565
+Marmara,9,21.7,17514
+Marmara,10,22.75,17294
+Marmara,11,23.71,17499
+Marmara,12,24.53,17452
+Marmara,13,25.16,17676
+Marmara,14,25.56,17547
+Marmara,15,25.71,17306
+Marmara,16,25.56,17608
+Marmara,17,25.18,17766
+Marmara,18,24.54,17376
+Marmara,19,23.71,17364
+Marmara,20,22.73,17519
+Marmara,21,21.71,17449
+Marmara,22,20.66,17696
+Marmara,23,19.71,17548
+İç Anadolu,0,13.3,17914
+İç Anadolu,1,12.66,17947
+İç Anadolu,2,12.26,18041
+İç Anadolu,3,12.12,17974
+İç Anadolu,4,12.26,17802
+İç Anadolu,5,12.66,17676
+İç Anadolu,6,13.29,17852
+İç Anadolu,7,14.12,17828
+İç Anadolu,8,15.09,17953
+İç Anadolu,9,16.11,17886
+İç Anadolu,10,17.15,18174
+İç Anadolu,11,18.11,18037
+İç Anadolu,12,18.95,18280
+İç Anadolu,13,19.58,17979
+İç Anadolu,14,19.97,17584
+İç Anadolu,15,20.11,17950
+İç Anadolu,16,19.97,17836
+İç Anadolu,17,19.58,17765
+İç Anadolu,18,18.94,18183
+İç Anadolu,19,18.13,17870
+İç Anadolu,20,17.15,18013
+İç Anadolu,21,16.11,17973
+İç Anadolu,22,15.07,18032
+İç Anadolu,23,14.12,17887
