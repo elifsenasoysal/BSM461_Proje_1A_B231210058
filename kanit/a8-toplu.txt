@@ -1,4 +1,4 @@
-ham satır: 3,000,000   (4.9 s)
+ham satır: 3,000,000   (3.1 s)
 
 titreşim dağılımı (kova alt sınırı · satır):
     0.00   2,506,218
@@ -23,23 +23,24 @@ kirli veri kararı:
    sicaklik / nem / titresim yok (tutuldu)    1,206 / 1,150 / 1,129
    temiz satır                                2,992,770
 
-Parquet yazıldı: s3a://islenmis/iot/   (15.4 s) · karantina: s3a://islenmis/iot_karantina/
+Parquet yazıldı: s3a://islenmis/iot/   (12.8 s) · karantina: s3a://islenmis/iot_karantina/
 Delta sürümleri (son 5):
+   5  2026-12-09 14:10:39  WRITE
+   4  2026-12-09 14:02:35  WRITE
    3  2026-12-09 13:53:59  WRITE
    2  2026-12-09 13:52:19  WRITE
    1  2026-12-09 13:47:20  WRITE
-   0  2026-12-09 13:38:16  WRITE
 
-s1_bolge_saat: 168 satır (2.00 s)
+s1_bolge_saat: 168 satır (1.01 s)
 
-s2_model_anomali: 5 satır (1.48 s)
+s2_model_anomali: 5 satır (1.10 s)
    TX-200 · 325885 · 4048 · 22 · 1.242
    SN-10 · 731545 · 2247 · 49 · 0.307
    KM-5 · 814832 · 2480 · 54 · 0.304
    TX-100 · 518332 · 1564 · 35 · 0.302
    SN-12 · 601047 · 1755 · 40 · 0.292
 
-s2_sensor_ilk10: 10 satır (0.74 s)
+s2_sensor_ilk10: 10 satır (0.70 s)
    sensor-148 · 386 · Ege · TX-200 · 2025
    sensor-150 · 377 · İç Anadolu · TX-200 · 2018
    sensor-155 · 372 · Ege · TX-200 · 2018

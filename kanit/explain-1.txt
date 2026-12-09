@@ -74,7 +74,7 @@ Output [2]: [sensor_id#62, model#64]
 Arguments: [sensor_id#62, model#64], [isnotnull(sensor_id#62)]
 
 (6) InMemoryRelation
-Arguments: [sensor_id#62, bolge#63, model#64, kurulum_yili#65], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@12f0a0c9,StorageLevel(disk, memory, deserialized, 1 replicas),FileScan csv [sensor_id#62,bolge#63,model#64,kurulum_yili#65] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/iot/sensorler.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<sensor_id:string,bolge:string,model:string,kurulum_yili:int>
+Arguments: [sensor_id#62, bolge#63, model#64, kurulum_yili#65], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@490b95a9,StorageLevel(disk, memory, deserialized, 1 replicas),FileScan csv [sensor_id#62,bolge#63,model#64,kurulum_yili#65] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/iot/sensorler.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<sensor_id:string,bolge:string,model:string,kurulum_yili:int>
 ,None)
 
 (7) Scan csv 
