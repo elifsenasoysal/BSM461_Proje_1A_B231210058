@@ -24,10 +24,13 @@ docker compose up -d
 docker compose exec araclar python araclar/senaryo.py --grup B231210058 --sablon iot
 
 # 3) Toplu (geçmiş) veri → s3://ham/iot/tarih=…/ ve boyut tablosu s3://ham/boyut/iot/
-docker compose exec araclar python araclar/uretici.py --grup B231210058 --sablon iot --toplu
+docker compose exec araclar python araclar/uretici.py --grup B231210058 --sablon iot --toplu 3000000 --gun 30
 
 # 4) Toplu hat
 docker compose exec spark spark-submit is/toplu_is.py --sablon iot
+
+# 5) Adım 6 ölçümleri (biçim, kodek, dosya sayısı, kirli veri) → kanit/olcum/olcum-A.csv
+docker compose exec spark spark-submit is/a6_olcum.py
 ```
 
 _(Akış hattı, servis deposu ve pano adımları eklendikçe bu bölüm tamamlanacak.)_
