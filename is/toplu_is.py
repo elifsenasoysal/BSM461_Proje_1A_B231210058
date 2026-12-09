@@ -11,7 +11,7 @@
   S2  Sensör başına anomali oranı, modeli ve kurulum yılıyla (sensör tablosuyla join; sıralama)
       + denetim: model düzeyinde oran arızalı sensörler dahil/hariç · arızalı sensörlerin gün × saat deseni
 Çıktılar:
-  s3a://islenmis/iot/ (Parquet, zstd, tarih=…/ günde 1 dosya) · s3a://tablolar/iot (Delta)
+  s3a://islenmis/iot/ (Parquet, zstd, tarih=…/ günde 1 dosya) · Delta tablosu: is/a10_delta.py
   s3a://islenmis/iot_karantina/ · s3a://islenmis/iot_sonuc/<soru>/
   analiz/sonuc/s1_bolge_saat.csv, s2_sensor_anomali.csv, s2_model_ayrimi.csv, s2_arizali_gun_saat.csv
   kanit/explain-1.txt (S2'nin planı) · kanit/a8-toplu.txt (özet) · kanit/kirli-veri.csv (kirli veri tablosu)
@@ -19,7 +19,7 @@ Bağlantılı haftalar: H2 (biçim) · H4 (nesne deposu) · H6–H7 (Spark, expl
 """
 import argparse, csv, os, time
 from pyspark.sql import SparkSession, functions as F
-from sorgular import (SEMA, HAM, PARQUET, KARANTINA, SONUC, TABLO, ANOMALI_ESIK, ARIZALI_ESIK_YUZDE,
+from sorgular import (SEMA, HAM, PARQUET, KARANTINA, SONUC, ANOMALI_ESIK, ARIZALI_ESIK_YUZDE,
                       sensorler, temizle, s1_bolge_saat, s2_sensor_anomali, s2_model_ayrimi,
                       s2_arizali_gun_saat)
 
@@ -96,12 +96,9 @@ karantina.write.mode("overwrite").parquet(KARANTINA)
 yaz(f"\nParquet yazıldı: {PARQUET}   ({time.time() - t0:.1f} s) · karantina: {KARANTINA}")
 
 # ── 4. Delta tablosu ───────────────────────────────────────────────────────
-# TODO (Adım 10 · Z7): ikinci yazma, zaman yolculuğu, yarıda kesme deneyi.
-yazilacak.write.format("delta").mode("overwrite").partitionBy("tarih").save(TABLO)
-yaz("Delta sürümleri (son 5):")
-for r in (spark.sql(f"DESCRIBE HISTORY delta.`{TABLO}`")
-               .select("version", "timestamp", "operation").limit(5).collect()):
-    yaz(f"   {r['version']}  {r['timestamp']}  {r['operation']}")
+# Delta yazması ayrı adımda: is/a10_delta.py (Adım 10, Z7). Tablo bu işin Parquet çıktısından kurulur:
+# sürüm 0 = ilk 29 gün, sürüm 1 = yeni gün (append). İskelet burada her çalıştırmada bütün tabloyu yeniden
+# yazıyordu; geçmişte aynı içerikli sürümler birikiyor, zaman yolculuğu bir şey göstermiyordu.
 
 # ── 5. İki toplu soru ──────────────────────────────────────────────────────
 t = spark.read.parquet(PARQUET).withColumn(

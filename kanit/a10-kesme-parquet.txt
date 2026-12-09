@@ -1,0 +1,9 @@
+Adım 10.4 · yarıda kesme deneyi · hedef: parquet · 2026-12-09 23:42:57
+Kesme: ilk yeni veri dosyası göründükten 1 s sonra SIGINT (Ctrl+C ile aynı sinyal)
+Önce: deney klasörüne sağlam kopya
+   Hazır: s3a://islenmis/iot_kesme/ · 2,992,770 satır · 30 gün · 30 dosya · _SUCCESS var
+İş başladı → ilk dosya 13.0 s · ilk dosya → kesme 1.5 s
+İşin çıkış kodu: 130 · 'YAZMA BİTTİ' satırı: 0 (0 = iş tamamlanmadan kesildi)
+Kesmeden sonra · s3a://islenmis/iot_kesme/
+   son konumda veri dosyası: 0 · _temporary altında: 0 nesne · _SUCCESS YOK
+   spark.read.parquet → HATA: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually.

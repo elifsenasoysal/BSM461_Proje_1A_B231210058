@@ -1,0 +1,9 @@
+Adım 10.4 · yarıda kesme deneyi · hedef: parquet · 2026-12-09 23:43:53
+Kesme: ilk yeni veri dosyası (son konum) göründükten 0 s sonra SIGINT (Ctrl+C ile aynı sinyal)
+Önce: deney klasörüne sağlam kopya
+   Hazır: s3a://islenmis/iot_kesme/ · 2,992,770 satır · 30 gün · 30 dosya · _SUCCESS var
+İş başladı → ilk dosya 13.5 s · ilk dosya → kesme 0.4 s
+İşin çıkış kodu: 130 · 'YAZMA BİTTİ' satırı: 0 (0 = iş tamamlanmadan kesildi)
+Kesmeden sonra · s3a://islenmis/iot_kesme/
+   son konumda veri dosyası: 20 · _temporary altında: 10 nesne · _SUCCESS YOK
+   spark.read.parquet → 1,995,099 satır · 20 gün

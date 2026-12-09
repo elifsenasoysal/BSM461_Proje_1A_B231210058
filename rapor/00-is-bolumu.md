@@ -48,4 +48,4 @@ A'nın bütün kararları gerekçeleriyle: [kararlar-A.md](kararlar-A.md). Sunum
 **C için**
 - **Z1:** Olay başına ~143,5 bayt ölçüldü (410,7 MiB / 3.000.000 satır). Kartın hızıyla ~186 GB ham JSON/gün eder. JSON/Parquet(zstd) oranı ~12, yani ~15 GB Parquet/gün (`rapor/kararlar-A.md` Karar 3). Kendi hesabınızla karşılaştırın.
 - **Z10:** Kirli veri tablosu hazır: `kanit/kirli-veri.csv`. Grafikler: `analiz/grafik-1…3`.
-- **Z11 adayları (A tarafı):** (1) olay kimliği yok, tekrar ayıklama bayt bayt aynılığa dayanıyor; (2) tek S3 düğümü, `docker compose stop s3` deneyini A yapacak; (3) nesne deposunda atomik yeniden adlandırma yok, yarım kalan Parquet yazması (Delta ile çözülüyor, Adım 10).
+- **Z11 adayları (A tarafı):** (1) olay kimliği yok, tekrar ayıklama bayt bayt aynılığa dayanıyor; (2) tek S3 düğümü, `docker compose stop s3` deneyini A yapacak; (3) nesne deposunda atomik yeniden adlandırma yok: yarıda kesilen çıplak Parquet yazması ya veriyi siliyor ya da hatasız eksik okunuyor (1.995.099 / 2.992.770 satır); Delta'da tablo bozulmuyor. Denendi, kanıt `kanit/a10-kesme-*.txt` (kararlar-A.md Karar 9).

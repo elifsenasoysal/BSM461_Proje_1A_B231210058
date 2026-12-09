@@ -271,3 +271,65 @@ aynı: aynı tablo, aynı 8 görev, aynı sütunlar artı `bolge`.
 
 **Hoca sorarsa:** *"Broadcast ne zaman kötü olur?"* Küçük taraf büyüdüğünde: her görevin belleğine kopyalandığı
 için yüzlerce MB'lık bir tablo bellek taşmasına yol açar. O zaman sort-merge doğru seçimdir.
+
+---
+
+## Karar 9 · Tablo biçimi Delta: iki sürüm, zaman yolculuğu, yarıda kesme (Z7, Adım 10)
+
+**Ne?** Toplu hattın temiz çıktısı `s3a://tablolar/iot` Delta tablosu (`is/a10_delta.py`):
+- **sürüm 0 · ilk yükleme:** ilk 29 gün, overwrite, 2.893.016 satır, 29 dosya
+- **sürüm 1 · yeni gün:** 2026-12-08 eklendi, append, 99.754 satır, 1 dosya
+
+Yönergenin "ikinci yazma" için verdiği örneklerden biri "yeni bir gün eklemek". Gerçek bir sistemde günlük toplu
+iş her gece bir önceki günü tabloya böyle ekler. (`kanit/a10-delta.txt`)
+
+**Zaman yolculuğu:** `versionAsOf 0` → 2.893.016 satır, 29 gün (son gün 12-07) · `versionAsOf 1` → 2.992.770
+satır, 30 gün. SQL karşılığı `SELECT … VERSION AS OF 0` aynı sayıyı verdi.
+
+**Nasıl çalışıyor?** Tablo klasöründe veri dosyalarının yanında bir `_delta_log/` klasörü var. Her yazma oraya
+numaralı tek bir JSON dosyası ekliyor: `…000.json` içinde 29, `…001.json` içinde 1 `add` kaydı. Okuyucu
+klasörü listelemiyor; günlükte `add` ile kayıtlı dosyaları okuyor. Sürüm, günlükteki son JSON'un numarası.
+
+**Yarıda kesme deneyi** (`is/a10_kesme.sh`; yazma işi toplu işle aynı yol: ham JSON → temizle → overwrite,
+3 milyon satır). İş, hedefte ilk yeni veri dosyası göründükten sonra Ctrl+C'nin gönderdiği sinyalle (SIGINT)
+kesildi. Kesmeyi elle değil betikle yaptık: kesme anı tekrarlanabilir olsun ve işin gerçekten dosya yazarken
+kesildiği kayıtta görünsün diye.
+
+| Hedef · kesme anı | Kesmeden önce | Kesmeden sonra okunan | Kanıt |
+|---|---|---|---|
+| Delta · ilk dosyadan 1,3 s sonra | 2.992.770 satır, sürüm 1 | **2.992.770 satır, sürüm 1** · 13 yetim dosya | `kanit/a10-kesme-delta.txt` |
+| Delta · ilk dosyadan 3,5 s sonra | 2.992.770, sürüm 1 | **2.992.770, sürüm 1** · yetim dosya toplam 38 | `kanit/a10-kesme-delta-2.txt` |
+| Çıplak Parquet · dosyalar `_temporary`'deyken | 2.992.770 satır, 30 gün | **okunamıyor** (`UNABLE_TO_INFER_SCHEMA`), klasör boş | `kanit/a10-kesme-parquet.txt` |
+| Çıplak Parquet · dosyalar son yerine taşınırken | 2.992.770, 30 gün | **1.995.099 satır, 20 gün, hata yok** | `kanit/a10-kesme-parquet-commit.txt` |
+
+**Neden böyle oluyor?**
+- *Delta:* Yeni dosyalar benzersiz adlarla doğrudan tablo klasörüne yazılıyor ama günlüğe giren tek bir JSON
+  dosyası olmadan tablonun parçası değiller. İş kesilince o JSON hiç yazılmıyor: tablo 1. sürümde kalıyor,
+  yazılmış dosyalar "yetim" kalıyor (klasörde var, günlükte yok). Commit = tek bir nesnenin yazılması; ya oldu
+  ya olmadı.
+- *Çıplak Parquet, overwrite:* Spark (1) önce eski dosyaları siliyor, (2) yeni dosyaları `_temporary/`
+  altına yazıyor, (3) iş sonunda onları tek tek son yerine taşıyor, (4) en son `_SUCCESS` yazıyor.
+  - 2. aşamada kesilince: eski veri silinmiş, yeni veri hiç gelmemiş. **Veri kaybı.**
+  - 3. aşamada kesilince: dosyaların bir kısmı taşınmış. Okuyucu `_`'yla başlayan klasörleri ve `_SUCCESS`'in
+    yokluğunu umursamıyor, eldekini okuyor. Sonuç **sessizce eksik**: 10 gün yok ama hiçbir hata yok. En tehlikeli
+    durum bu, çünkü sorgular çalışmaya ve yanlış cevap vermeye devam ediyor.
+  - Nesne deposunda "taşıma" atomik bir yeniden adlandırma değil, kopyala + sil. HDFS'te klasör tek işlemde
+    yeniden adlandırılır; S3'te dosya sayısı kadar istek gider ve araya kesme girebilir (Karar 3, Z4).
+
+**Neyi seçmedik?**
+- *Iceberg:* aynı garantileri verir; kitte Delta hazır olduğu için Delta.
+- *Tabloyu iskeletteki gibi her toplu iş çalıştırmasında baştan yazmak:* geçmişte aynı içerikli sürümler
+  birikiyordu ve zaman yolculuğu bir şey göstermiyordu. Delta yazmasını `toplu_is.py`'den ayırdık. Tablo her
+  kurulumda sıfırdan oluşuyor; geçmişindeki her sürümün bir anlamı var.
+
+**Hoca sorarsa:**
+- *"Yetim dosyalar ne olacak?"* `VACUUM` günlükte olmayan ve saklama süresinden (varsayılan 7 gün) eski dosyaları
+  siler. Çalıştırmadık. VACUUM eski sürümlerin dosyalarını da siler, yani zaman yolculuğunu o süreyle sınırlar.
+  Saklama süresi, "ne kadar geriye dönmek istiyoruz?" sorusunun cevabı.
+- *"İki iş aynı anda yazarsa?"* S3'te Delta varsayılan olarak tek yazıcı varsayar. S3'ün "yoksa yaz" garantisi
+  yok, iki eşzamanlı commit aynı numarayı yazabilir. Çok yazıcı için ayrı bir kilit deposu gerekir
+  (Delta'da DynamoDB). Bizim hatta tabloya yalnız toplu iş yazıyor.
+- *"Tablo biçimi olmasaydı hangi hatayı yaşardınız?"* Yukarıdaki son iki satır: ya veri kaybı ya da hata
+  vermeyen eksik sonuç.
+- *"Ctrl+C'yi elle yapmadınız mı?"* Ctrl+C terminalin işe SIGINT göndermesidir; betik aynı sinyali gönderiyor.
+  Farkı, kesme anının kayıtlı ve tekrarlanabilir olması.

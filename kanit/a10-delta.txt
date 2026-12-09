@@ -1,0 +1,22 @@
+Kaynak: s3a://islenmis/iot/ · 2,992,770 satır · 30 gün · 2026-11-09 – 2026-12-08
+
+Yazma süreleri: sürüm 0 6.0 s · sürüm 1 0.5 s
+
+DESCRIBE HISTORY:
+   sürüm · zaman (UTC) · işlem · kip · eklenen dosya · yazılan satır · not
+   0 · 2026-12-09 20:41:06 · WRITE · Overwrite · 29 · 2,893,016 · ilk yükleme: 29 gün
+   1 · 2026-12-09 20:41:07 · WRITE · Append · 1 · 99,754 · yeni gün: 2026-12-08
+
+Zaman yolculuğu:
+   versionAsOf 0  → 2,893,016 satır · 29 gün · 2026-11-09 – 2026-12-07
+   versionAsOf 1  → 2,992,770 satır · 30 gün · 2026-11-09 – 2026-12-08
+   en son (1)     → 2,992,770 satır · 30 gün · 2026-11-09 – 2026-12-08
+   SQL: SELECT count(*) FROM delta.`s3a://tablolar/iot` VERSION AS OF 0 → 2,893,016
+
+Tablo klasörü (s3a://tablolar/iot/):
+   veri dosyası: 30 (tarih=…/part-….zstd.parquet) · toplam 34.7 MB
+   _delta_log/00000000000000000000.json  (20,855 bayt)
+   _delta_log/00000000000000000001.json  (1,099 bayt)
+   00000000000000000000.json eylemleri: commitInfo 1 · protocol 1 · metaData 1 · add 29
+   00000000000000000001.json eylemleri: commitInfo 1 · add 1
+   → Okuyucu yalnız günlükte 'add' ile kayıtlı dosyaları okur. Sürüm = günlükteki son JSON'un numarası.

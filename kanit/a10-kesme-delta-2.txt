@@ -1,0 +1,10 @@
+Adım 10.4 · yarıda kesme deneyi · hedef: delta · 2026-12-09 23:44:49
+Kesme: ilk yeni veri dosyası (ilk konum) göründükten 3 s sonra SIGINT (Ctrl+C ile aynı sinyal)
+İş başladı → ilk dosya 15.8 s · ilk dosya → kesme 3.5 s
+İşin çıkış kodu: 130 · 'YAZMA BİTTİ' satırı: 0 (0 = iş tamamlanmadan kesildi)
+Kesmeden sonra · s3a://tablolar/iot
+   DESCRIBE HISTORY: sürüm 0 WRITE (ilk yükleme: 29 gün) · sürüm 1 WRITE (yeni gün: 2026-12-08)
+   okunan tablo (en son sürüm): 2,992,770 satır · 30 gün
+   klasörde 68 veri dosyası · günlükte kayıtlı (okunan) 30 · günlükte olmayan, yarıda kalan işin yazdığı 38 dosya (44.0 MB)
+   _delta_log: 00000000000000000000.json, 00000000000000000001.json
+   → yarıda kalan işin dosyaları klasörde ama günlüğe commit edilmedi; okuyucu onları görmez.
