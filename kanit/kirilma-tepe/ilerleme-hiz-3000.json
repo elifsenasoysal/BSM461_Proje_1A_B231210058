@@ -1,0 +1,2429 @@
+{
+ "etiket": "hiz-3000",
+ "hiz": 3000,
+ "makine": "Lenovo 83LY (i7-13650HX, 32 GB), Windows 11, Docker Desktop (WSL2) 16,6 GB bellek ve 20 CPU, Spark local[8]",
+ "tekrar_ayiklama": true,
+ "tarih": "2026-12-10",
+ "ilerleme": [
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:18:36.690Z",
+   "batchId": 0,
+   "numInputRows": 0,
+   "inputRowsPerSecond": 0.0,
+   "processedRowsPerSecond": 0.0,
+   "durationMs": {
+    "addBatch": 1775,
+    "commitOffsets": 40,
+    "getBatch": 14,
+    "latestOffset": 385,
+    "queryPlanning": 602,
+    "triggerExecution": 2871,
+    "walCommit": 35
+   },
+   "eventTime": {
+    "watermark": "1970-01-01T00:00:00.000Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 0,
+     "numRowsUpdated": 0,
+     "allUpdatesTimeMs": 336,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 10,
+     "commitTimeMs": 444,
+     "memoryUsedBytes": 1920,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 0,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 768
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 0,
+     "numRowsUpdated": 0,
+     "allUpdatesTimeMs": 775,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 20,
+     "commitTimeMs": 418,
+     "memoryUsedBytes": 1920,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 0,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 0,
+      "stateOnCurrentVersionSizeBytes": 768
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": null,
+     "endOffset": {
+      "sensorler": {
+       "2": 82024,
+       "1": 65380,
+       "0": 76736
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 82024,
+       "1": 65380,
+       "0": 76736
+      }
+     },
+     "numInputRows": 0,
+     "inputRowsPerSecond": 0.0,
+     "processedRowsPerSecond": 0.0,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 0
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:18:50.001Z",
+   "batchId": 1,
+   "numInputRows": 11814,
+   "inputRowsPerSecond": 1181.2818718128187,
+   "processedRowsPerSecond": 9229.6875,
+   "durationMs": {
+    "addBatch": 1131,
+    "commitOffsets": 42,
+    "getBatch": 0,
+    "latestOffset": 9,
+    "queryPlanning": 53,
+    "triggerExecution": 1280,
+    "walCommit": 41
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:16:28.921Z",
+    "max": "2026-12-10T20:18:49.858Z",
+    "min": "2026-12-10T19:48:47.286Z",
+    "watermark": "1970-01-01T00:00:00.000Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 1717,
+     "numRowsUpdated": 1717,
+     "allUpdatesTimeMs": 343,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 10,
+     "commitTimeMs": 339,
+     "memoryUsedBytes": 396616,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 16,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 394184
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 11791,
+     "numRowsUpdated": 11791,
+     "allUpdatesTimeMs": 451,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 24,
+     "commitTimeMs": 350,
+     "memoryUsedBytes": 2823712,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 8,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 23,
+      "stateOnCurrentVersionSizeBytes": 2821280
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 82024,
+       "1": 65380,
+       "0": 76736
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 86472,
+       "1": 68782,
+       "0": 80700
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 86472,
+       "1": 68782,
+       "0": 80700
+      }
+     },
+     "numInputRows": 11814,
+     "inputRowsPerSecond": 1181.2818718128187,
+     "processedRowsPerSecond": 9229.6875,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 1717
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:19:00.000Z",
+   "batchId": 2,
+   "numInputRows": 26544,
+   "inputRowsPerSecond": 2654.6654665466544,
+   "processedRowsPerSecond": 39617.91044776119,
+   "durationMs": {
+    "addBatch": 545,
+    "commitOffsets": 34,
+    "getBatch": 0,
+    "latestOffset": 6,
+    "queryPlanning": 33,
+    "triggerExecution": 670,
+    "walCommit": 48
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:16:37.287Z",
+    "max": "2026-12-10T20:18:59.378Z",
+    "min": "2026-12-10T19:48:51.542Z",
+    "watermark": "2026-12-10T19:50:49.858Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 3655,
+     "numRowsUpdated": 3014,
+     "allUpdatesTimeMs": 226,
+     "numRowsRemoved": 127,
+     "allRemovalsTimeMs": 28,
+     "commitTimeMs": 304,
+     "memoryUsedBytes": 1112064,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 32,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 835456
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 37920,
+     "numRowsUpdated": 26505,
+     "allUpdatesTimeMs": 226,
+     "numRowsRemoved": 376,
+     "allRemovalsTimeMs": 65,
+     "commitTimeMs": 239,
+     "memoryUsedBytes": 11304312,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 16,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 39,
+      "stateOnCurrentVersionSizeBytes": 8652280
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 86472,
+       "1": 68782,
+       "0": 80700
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 96171,
+       "1": 76625,
+       "0": 89702
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 96171,
+       "1": 76625,
+       "0": 89702
+      }
+     },
+     "numInputRows": 26544,
+     "inputRowsPerSecond": 2654.6654665466544,
+     "processedRowsPerSecond": 39617.91044776119,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 3014
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:19:10.000Z",
+   "batchId": 3,
+   "numInputRows": 29473,
+   "inputRowsPerSecond": 2947.3,
+   "processedRowsPerSecond": 26696.557971014492,
+   "durationMs": {
+    "addBatch": 974,
+    "commitOffsets": 40,
+    "getBatch": 1,
+    "latestOffset": 10,
+    "queryPlanning": 31,
+    "triggerExecution": 1104,
+    "walCommit": 46
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:16:48.335Z",
+    "max": "2026-12-10T20:19:09.935Z",
+    "min": "2026-12-10T19:49:03.404Z",
+    "watermark": "2026-12-10T19:50:59.378Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 4975,
+     "numRowsUpdated": 3141,
+     "allUpdatesTimeMs": 139,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 11,
+     "commitTimeMs": 329,
+     "memoryUsedBytes": 1880984,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 48,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1160008
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 67017,
+     "numRowsUpdated": 29149,
+     "allUpdatesTimeMs": 198,
+     "numRowsRemoved": 52,
+     "allRemovalsTimeMs": 63,
+     "commitTimeMs": 260,
+     "memoryUsedBytes": 24235856,
+     "numRowsDroppedByWatermark": 256,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 24,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 68,
+      "stateOnCurrentVersionSizeBytes": 15652520
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 96171,
+       "1": 76625,
+       "0": 89702
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 107005,
+       "1": 85181,
+       "0": 99785
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 107005,
+       "1": 85181,
+       "0": 99785
+      }
+     },
+     "numInputRows": 29473,
+     "inputRowsPerSecond": 2947.3,
+     "processedRowsPerSecond": 26696.557971014492,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 3141
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:19:20.000Z",
+   "batchId": 4,
+   "numInputRows": 26550,
+   "inputRowsPerSecond": 2655.0,
+   "processedRowsPerSecond": 36419.753086419754,
+   "durationMs": {
+    "addBatch": 613,
+    "commitOffsets": 33,
+    "getBatch": 0,
+    "latestOffset": 9,
+    "queryPlanning": 29,
+    "triggerExecution": 729,
+    "walCommit": 43
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:16:57.072Z",
+    "max": "2026-12-10T20:19:19.451Z",
+    "min": "2026-12-10T19:49:13.063Z",
+    "watermark": "2026-12-10T19:51:09.935Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5312,
+     "numRowsUpdated": 2924,
+     "allUpdatesTimeMs": 134,
+     "numRowsRemoved": 130,
+     "allRemovalsTimeMs": 15,
+     "commitTimeMs": 327,
+     "memoryUsedBytes": 1629152,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 64,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1207800
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 93199,
+     "numRowsUpdated": 26274,
+     "allUpdatesTimeMs": 145,
+     "numRowsRemoved": 92,
+     "allRemovalsTimeMs": 56,
+     "commitTimeMs": 326,
+     "memoryUsedBytes": 38085592,
+     "numRowsDroppedByWatermark": 226,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 32,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 50,
+      "stateOnCurrentVersionSizeBytes": 22499432
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 107005,
+       "1": 85181,
+       "0": 99785
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 116823,
+       "1": 92825,
+       "0": 108873
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 116823,
+       "1": 92825,
+       "0": 108873
+      }
+     },
+     "numInputRows": 26550,
+     "inputRowsPerSecond": 2655.0,
+     "processedRowsPerSecond": 36419.753086419754,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 2924
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:19:30.000Z",
+   "batchId": 5,
+   "numInputRows": 27260,
+   "inputRowsPerSecond": 2726.0,
+   "processedRowsPerSecond": 56673.59667359667,
+   "durationMs": {
+    "addBatch": 386,
+    "commitOffsets": 31,
+    "getBatch": 1,
+    "latestOffset": 4,
+    "queryPlanning": 22,
+    "triggerExecution": 481,
+    "walCommit": 37
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:17:10.026Z",
+    "max": "2026-12-10T20:19:29.985Z",
+    "min": "2026-12-10T19:49:21.650Z",
+    "watermark": "2026-12-10T19:51:19.451Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5534,
+     "numRowsUpdated": 2928,
+     "allUpdatesTimeMs": 239,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 12,
+     "commitTimeMs": 313,
+     "memoryUsedBytes": 1938576,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 80,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1316752
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 120071,
+     "numRowsUpdated": 26963,
+     "allUpdatesTimeMs": 120,
+     "numRowsRemoved": 91,
+     "allRemovalsTimeMs": 73,
+     "commitTimeMs": 270,
+     "memoryUsedBytes": 50192872,
+     "numRowsDroppedByWatermark": 241,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 40,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 56,
+      "stateOnCurrentVersionSizeBytes": 27691776
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 116823,
+       "1": 92825,
+       "0": 108873
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 126631,
+       "1": 100788,
+       "0": 118362
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 126631,
+       "1": 100788,
+       "0": 118362
+      }
+     },
+     "numInputRows": 27260,
+     "inputRowsPerSecond": 2726.0,
+     "processedRowsPerSecond": 56673.59667359667,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 2928
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:19:40.000Z",
+   "batchId": 6,
+   "numInputRows": 28733,
+   "inputRowsPerSecond": 2873.3,
+   "processedRowsPerSecond": 37364.10923276983,
+   "durationMs": {
+    "addBatch": 665,
+    "commitOffsets": 29,
+    "getBatch": 0,
+    "latestOffset": 8,
+    "queryPlanning": 22,
+    "triggerExecution": 769,
+    "walCommit": 43
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:17:20.898Z",
+    "max": "2026-12-10T20:19:39.516Z",
+    "min": "2026-12-10T19:49:36.165Z",
+    "watermark": "2026-12-10T19:51:29.985Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5673,
+     "numRowsUpdated": 3034,
+     "allUpdatesTimeMs": 144,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 31,
+     "commitTimeMs": 284,
+     "memoryUsedBytes": 2052144,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 96,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1318824
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 148367,
+     "numRowsUpdated": 28430,
+     "allUpdatesTimeMs": 159,
+     "numRowsRemoved": 134,
+     "allRemovalsTimeMs": 60,
+     "commitTimeMs": 311,
+     "memoryUsedBytes": 39245208,
+     "numRowsDroppedByWatermark": 257,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 48,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 46,
+      "stateOnCurrentVersionSizeBytes": 34584840
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 126631,
+       "1": 100788,
+       "0": 118362
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 137133,
+       "1": 109107,
+       "0": 128274
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 137133,
+       "1": 109107,
+       "0": 128274
+      }
+     },
+     "numInputRows": 28733,
+     "inputRowsPerSecond": 2873.3,
+     "processedRowsPerSecond": 37364.10923276983,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 3034
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:19:50.000Z",
+   "batchId": 7,
+   "numInputRows": 26540,
+   "inputRowsPerSecond": 2654.0,
+   "processedRowsPerSecond": 54385.24590163935,
+   "durationMs": {
+    "addBatch": 396,
+    "commitOffsets": 29,
+    "getBatch": 0,
+    "latestOffset": 5,
+    "queryPlanning": 22,
+    "triggerExecution": 488,
+    "walCommit": 33
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:17:28.266Z",
+    "max": "2026-12-10T20:19:49.039Z",
+    "min": "2026-12-10T19:49:41.882Z",
+    "watermark": "2026-12-10T19:51:39.516Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5735,
+     "numRowsUpdated": 2904,
+     "allUpdatesTimeMs": 159,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 40,
+     "commitTimeMs": 270,
+     "memoryUsedBytes": 2026216,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 112,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1374184
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 174473,
+     "numRowsUpdated": 26263,
+     "allUpdatesTimeMs": 126,
+     "numRowsRemoved": 157,
+     "allRemovalsTimeMs": 66,
+     "commitTimeMs": 304,
+     "memoryUsedBytes": 46098768,
+     "numRowsDroppedByWatermark": 221,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 56,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 56,
+      "stateOnCurrentVersionSizeBytes": 40876568
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 137133,
+       "1": 109107,
+       "0": 128274
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 146813,
+       "1": 116850,
+       "0": 137391
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 146813,
+       "1": 116850,
+       "0": 137391
+      }
+     },
+     "numInputRows": 26540,
+     "inputRowsPerSecond": 2654.0,
+     "processedRowsPerSecond": 54385.24590163935,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 2904
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:20:00.000Z",
+   "batchId": 8,
+   "numInputRows": 29471,
+   "inputRowsPerSecond": 2947.1,
+   "processedRowsPerSecond": 33604.332953249716,
+   "durationMs": {
+    "addBatch": 748,
+    "commitOffsets": 30,
+    "getBatch": 1,
+    "latestOffset": 6,
+    "queryPlanning": 19,
+    "triggerExecution": 877,
+    "walCommit": 73
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:17:35.695Z",
+    "max": "2026-12-10T20:19:59.602Z",
+    "min": "2026-12-10T19:49:53.331Z",
+    "watermark": "2026-12-10T19:51:49.039Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5772,
+     "numRowsUpdated": 3134,
+     "allUpdatesTimeMs": 167,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 43,
+     "commitTimeMs": 284,
+     "memoryUsedBytes": 1938616,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 128,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1317256
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 203460,
+     "numRowsUpdated": 29155,
+     "allUpdatesTimeMs": 146,
+     "numRowsRemoved": 168,
+     "allRemovalsTimeMs": 172,
+     "commitTimeMs": 310,
+     "memoryUsedBytes": 71995184,
+     "numRowsDroppedByWatermark": 253,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 64,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 63,
+      "stateOnCurrentVersionSizeBytes": 48014520
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 146813,
+       "1": 116850,
+       "0": 137391
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 157570,
+       "1": 125419,
+       "0": 147536
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 157570,
+       "1": 125419,
+       "0": 147536
+      }
+     },
+     "numInputRows": 29471,
+     "inputRowsPerSecond": 2947.1,
+     "processedRowsPerSecond": 33604.332953249716,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 3134
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:20:10.000Z",
+   "batchId": 9,
+   "numInputRows": 26473,
+   "inputRowsPerSecond": 2647.3,
+   "processedRowsPerSecond": 58959.91091314031,
+   "durationMs": {
+    "addBatch": 359,
+    "commitOffsets": 31,
+    "getBatch": 0,
+    "latestOffset": 5,
+    "queryPlanning": 20,
+    "triggerExecution": 449,
+    "walCommit": 34
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:17:46.958Z",
+    "max": "2026-12-10T20:20:09.115Z",
+    "min": "2026-12-10T19:50:04.360Z",
+    "watermark": "2026-12-10T19:51:59.602Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5987,
+     "numRowsUpdated": 2884,
+     "allUpdatesTimeMs": 119,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 13,
+     "commitTimeMs": 284,
+     "memoryUsedBytes": 1805896,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 144,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1373400
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 229412,
+     "numRowsUpdated": 26170,
+     "allUpdatesTimeMs": 116,
+     "numRowsRemoved": 218,
+     "allRemovalsTimeMs": 77,
+     "commitTimeMs": 292,
+     "memoryUsedBytes": 82187856,
+     "numRowsDroppedByWatermark": 240,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 72,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 63,
+      "stateOnCurrentVersionSizeBytes": 55508912
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 157570,
+       "1": 125419,
+       "0": 147536
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 167124,
+       "1": 133119,
+       "0": 156755
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 167124,
+       "1": 133119,
+       "0": 156755
+      }
+     },
+     "numInputRows": 26473,
+     "inputRowsPerSecond": 2647.3,
+     "processedRowsPerSecond": 58959.91091314031,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 2884
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:20:20.000Z",
+   "batchId": 10,
+   "numInputRows": 29282,
+   "inputRowsPerSecond": 2928.2,
+   "processedRowsPerSecond": 31759.21908893709,
+   "durationMs": {
+    "addBatch": 814,
+    "commitOffsets": 30,
+    "getBatch": 0,
+    "latestOffset": 8,
+    "queryPlanning": 19,
+    "triggerExecution": 922,
+    "walCommit": 50
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:17:55.243Z",
+    "max": "2026-12-10T20:20:19.678Z",
+    "min": "2026-12-10T19:50:12.967Z",
+    "watermark": "2026-12-10T19:52:09.115Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5800,
+     "numRowsUpdated": 3124,
+     "allUpdatesTimeMs": 110,
+     "numRowsRemoved": 195,
+     "allRemovalsTimeMs": 4,
+     "commitTimeMs": 281,
+     "memoryUsedBytes": 1911000,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 160,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1354376
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 258163,
+     "numRowsUpdated": 28970,
+     "allUpdatesTimeMs": 135,
+     "numRowsRemoved": 219,
+     "allRemovalsTimeMs": 163,
+     "commitTimeMs": 282,
+     "memoryUsedBytes": 73667032,
+     "numRowsDroppedByWatermark": 267,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 80,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 45,
+      "stateOnCurrentVersionSizeBytes": 64091416
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 167124,
+       "1": 133119,
+       "0": 156755
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 177765,
+       "1": 141544,
+       "0": 166971
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 177765,
+       "1": 141544,
+       "0": 166971
+      }
+     },
+     "numInputRows": 29282,
+     "inputRowsPerSecond": 2928.2,
+     "processedRowsPerSecond": 31759.21908893709,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 3124
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:20:30.000Z",
+   "batchId": 11,
+   "numInputRows": 26411,
+   "inputRowsPerSecond": 2641.1,
+   "processedRowsPerSecond": 53355.555555555555,
+   "durationMs": {
+    "addBatch": 385,
+    "commitOffsets": 30,
+    "getBatch": 1,
+    "latestOffset": 8,
+    "queryPlanning": 22,
+    "triggerExecution": 495,
+    "walCommit": 48
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:18:05.559Z",
+    "max": "2026-12-10T20:20:29.202Z",
+    "min": "2026-12-10T19:50:23.132Z",
+    "watermark": "2026-12-10T19:52:19.678Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5802,
+     "numRowsUpdated": 3018,
+     "allUpdatesTimeMs": 121,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 30,
+     "commitTimeMs": 312,
+     "memoryUsedBytes": 1909352,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 176,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1354376
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 284040,
+     "numRowsUpdated": 26144,
+     "allUpdatesTimeMs": 177,
+     "numRowsRemoved": 267,
+     "allRemovalsTimeMs": 231,
+     "commitTimeMs": 269,
+     "memoryUsedBytes": 80919272,
+     "numRowsDroppedByWatermark": 220,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 88,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 47,
+      "stateOnCurrentVersionSizeBytes": 70850008
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 177765,
+       "1": 141544,
+       "0": 166971
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 187402,
+       "1": 149265,
+       "0": 176024
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 187402,
+       "1": 149265,
+       "0": 176024
+      }
+     },
+     "numInputRows": 26411,
+     "inputRowsPerSecond": 2641.1,
+     "processedRowsPerSecond": 53355.555555555555,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 3018
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:20:40.001Z",
+   "batchId": 12,
+   "numInputRows": 29383,
+   "inputRowsPerSecond": 2938.0061993800623,
+   "processedRowsPerSecond": 28527.18446601942,
+   "durationMs": {
+    "addBatch": 933,
+    "commitOffsets": 31,
+    "getBatch": 0,
+    "latestOffset": 8,
+    "queryPlanning": 20,
+    "triggerExecution": 1030,
+    "walCommit": 37
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:18:16.352Z",
+    "max": "2026-12-10T20:20:39.782Z",
+    "min": "2026-12-10T19:50:34.043Z",
+    "watermark": "2026-12-10T19:52:29.202Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5806,
+     "numRowsUpdated": 3096,
+     "allUpdatesTimeMs": 117,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 29,
+     "commitTimeMs": 287,
+     "memoryUsedBytes": 1880152,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 192,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1354376
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 312850,
+     "numRowsUpdated": 29045,
+     "allUpdatesTimeMs": 136,
+     "numRowsRemoved": 235,
+     "allRemovalsTimeMs": 110,
+     "commitTimeMs": 342,
+     "memoryUsedBytes": 89197808,
+     "numRowsDroppedByWatermark": 273,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 96,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 65,
+      "stateOnCurrentVersionSizeBytes": 77662576
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 187402,
+       "1": 149265,
+       "0": 176024
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 198044,
+       "1": 157673,
+       "0": 186357
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 198044,
+       "1": 157673,
+       "0": 186357
+      }
+     },
+     "numInputRows": 29383,
+     "inputRowsPerSecond": 2938.0061993800623,
+     "processedRowsPerSecond": 28527.18446601942,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 3096
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:20:50.001Z",
+   "batchId": 13,
+   "numInputRows": 26417,
+   "inputRowsPerSecond": 2641.7,
+   "processedRowsPerSecond": 44623.31081081081,
+   "durationMs": {
+    "addBatch": 483,
+    "commitOffsets": 29,
+    "getBatch": 0,
+    "latestOffset": 8,
+    "queryPlanning": 24,
+    "triggerExecution": 592,
+    "walCommit": 48
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:18:28.071Z",
+    "max": "2026-12-10T20:20:49.315Z",
+    "min": "2026-12-10T19:50:41.025Z",
+    "watermark": "2026-12-10T19:52:39.782Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5806,
+     "numRowsUpdated": 2933,
+     "allUpdatesTimeMs": 106,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 23,
+     "commitTimeMs": 276,
+     "memoryUsedBytes": 1850696,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 208,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1354376
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 338691,
+     "numRowsUpdated": 26158,
+     "allUpdatesTimeMs": 142,
+     "numRowsRemoved": 317,
+     "allRemovalsTimeMs": 297,
+     "commitTimeMs": 275,
+     "memoryUsedBytes": 96399040,
+     "numRowsDroppedByWatermark": 218,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 104,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 41,
+      "stateOnCurrentVersionSizeBytes": 83313696
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 198044,
+       "1": 157673,
+       "0": 186357
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 207815,
+       "1": 165270,
+       "0": 195406
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 207815,
+       "1": 165270,
+       "0": 195406
+      }
+     },
+     "numInputRows": 26417,
+     "inputRowsPerSecond": 2641.7,
+     "processedRowsPerSecond": 44623.31081081081,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 2933
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:21:00.000Z",
+   "batchId": 14,
+   "numInputRows": 29363,
+   "inputRowsPerSecond": 2936.593659365936,
+   "processedRowsPerSecond": 29043.5212660732,
+   "durationMs": {
+    "addBatch": 912,
+    "commitOffsets": 29,
+    "getBatch": 0,
+    "latestOffset": 4,
+    "queryPlanning": 22,
+    "triggerExecution": 1011,
+    "walCommit": 43
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:18:36.763Z",
+    "max": "2026-12-10T20:20:59.900Z",
+    "min": "2026-12-10T19:50:50.538Z",
+    "watermark": "2026-12-10T19:52:49.315Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5807,
+     "numRowsUpdated": 3016,
+     "allUpdatesTimeMs": 139,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 19,
+     "commitTimeMs": 373,
+     "memoryUsedBytes": 1880312,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 224,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1354376
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 367450,
+     "numRowsUpdated": 29034,
+     "allUpdatesTimeMs": 159,
+     "numRowsRemoved": 275,
+     "allRemovalsTimeMs": 180,
+     "commitTimeMs": 282,
+     "memoryUsedBytes": 101641304,
+     "numRowsDroppedByWatermark": 272,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 112,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 57,
+      "stateOnCurrentVersionSizeBytes": 88240600
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 207815,
+       "1": 165270,
+       "0": 195406
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 218401,
+       "1": 173978,
+       "0": 205475
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 218401,
+       "1": 173978,
+       "0": 205475
+      }
+     },
+     "numInputRows": 29363,
+     "inputRowsPerSecond": 2936.593659365936,
+     "processedRowsPerSecond": 29043.5212660732,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 3016
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:21:10.001Z",
+   "batchId": 15,
+   "numInputRows": 26453,
+   "inputRowsPerSecond": 2645.035496450355,
+   "processedRowsPerSecond": 39073.855243722304,
+   "durationMs": {
+    "addBatch": 528,
+    "commitOffsets": 42,
+    "getBatch": 0,
+    "latestOffset": 9,
+    "queryPlanning": 21,
+    "triggerExecution": 677,
+    "walCommit": 77
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:18:49.546Z",
+    "max": "2026-12-10T20:21:09.408Z",
+    "min": "2026-12-10T19:51:02.371Z",
+    "watermark": "2026-12-10T19:52:59.900Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 6009,
+     "numRowsUpdated": 2904,
+     "allUpdatesTimeMs": 179,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 23,
+     "commitTimeMs": 305,
+     "memoryUsedBytes": 1855408,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 240,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1400544
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 393277,
+     "numRowsUpdated": 26194,
+     "allUpdatesTimeMs": 124,
+     "numRowsRemoved": 367,
+     "allRemovalsTimeMs": 91,
+     "commitTimeMs": 292,
+     "memoryUsedBytes": 180659584,
+     "numRowsDroppedByWatermark": 203,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 120,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 56,
+      "stateOnCurrentVersionSizeBytes": 92417320
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 218401,
+       "1": 173978,
+       "0": 205475
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 228113,
+       "1": 181645,
+       "0": 214549
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 228113,
+       "1": 181645,
+       "0": 214549
+      }
+     },
+     "numInputRows": 26453,
+     "inputRowsPerSecond": 2645.035496450355,
+     "processedRowsPerSecond": 39073.855243722304,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 2904
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:21:20.000Z",
+   "batchId": 16,
+   "numInputRows": 29396,
+   "inputRowsPerSecond": 2939.8939893989395,
+   "processedRowsPerSecond": 30493.77593360996,
+   "durationMs": {
+    "addBatch": 862,
+    "commitOffsets": 35,
+    "getBatch": 0,
+    "latestOffset": 5,
+    "queryPlanning": 19,
+    "triggerExecution": 964,
+    "walCommit": 42
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:18:59.026Z",
+    "max": "2026-12-10T20:21:19.979Z",
+    "min": "2026-12-10T19:51:12.841Z",
+    "watermark": "2026-12-10T19:53:09.408Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5808,
+     "numRowsUpdated": 3109,
+     "allUpdatesTimeMs": 96,
+     "numRowsRemoved": 201,
+     "allRemovalsTimeMs": 12,
+     "commitTimeMs": 242,
+     "memoryUsedBytes": 1921920,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 256,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1327232
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 421997,
+     "numRowsUpdated": 29069,
+     "allUpdatesTimeMs": 168,
+     "numRowsRemoved": 349,
+     "allRemovalsTimeMs": 126,
+     "commitTimeMs": 284,
+     "memoryUsedBytes": 117186440,
+     "numRowsDroppedByWatermark": 264,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 128,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 63,
+      "stateOnCurrentVersionSizeBytes": 98833504
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 228113,
+       "1": 181645,
+       "0": 214549
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 238773,
+       "1": 190223,
+       "0": 224707
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 238773,
+       "1": 190223,
+       "0": 224707
+      }
+     },
+     "numInputRows": 29396,
+     "inputRowsPerSecond": 2939.8939893989395,
+     "processedRowsPerSecond": 30493.77593360996,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 3109
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:21:30.001Z",
+   "batchId": 17,
+   "numInputRows": 26390,
+   "inputRowsPerSecond": 2638.7361263873613,
+   "processedRowsPerSecond": 37274.01129943503,
+   "durationMs": {
+    "addBatch": 602,
+    "commitOffsets": 32,
+    "getBatch": 0,
+    "latestOffset": 8,
+    "queryPlanning": 18,
+    "triggerExecution": 708,
+    "walCommit": 47
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:19:04.510Z",
+    "max": "2026-12-10T20:21:29.457Z",
+    "min": "2026-12-10T19:51:22.206Z",
+    "watermark": "2026-12-10T19:53:19.979Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5810,
+     "numRowsUpdated": 2954,
+     "allUpdatesTimeMs": 96,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 23,
+     "commitTimeMs": 256,
+     "memoryUsedBytes": 1849072,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 272,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1327232
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 447696,
+     "numRowsUpdated": 26099,
+     "allUpdatesTimeMs": 151,
+     "numRowsRemoved": 400,
+     "allRemovalsTimeMs": 183,
+     "commitTimeMs": 298,
+     "memoryUsedBytes": 125258720,
+     "numRowsDroppedByWatermark": 252,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 136,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 39,
+      "stateOnCurrentVersionSizeBytes": 106507056
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 238773,
+       "1": 190223,
+       "0": 224707
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 248371,
+       "1": 197859,
+       "0": 233863
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 248371,
+       "1": 197859,
+       "0": 233863
+      }
+     },
+     "numInputRows": 26390,
+     "inputRowsPerSecond": 2638.7361263873613,
+     "processedRowsPerSecond": 37274.01129943503,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 2954
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:21:40.000Z",
+   "batchId": 18,
+   "numInputRows": 26417,
+   "inputRowsPerSecond": 2641.9641964196417,
+   "processedRowsPerSecond": 51394.941634241244,
+   "durationMs": {
+    "addBatch": 387,
+    "commitOffsets": 31,
+    "getBatch": 0,
+    "latestOffset": 8,
+    "queryPlanning": 18,
+    "triggerExecution": 514,
+    "walCommit": 69
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:19:21.350Z",
+    "max": "2026-12-10T20:21:39.011Z",
+    "min": "2026-12-10T19:51:31.022Z",
+    "watermark": "2026-12-10T19:53:29.457Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5810,
+     "numRowsUpdated": 2870,
+     "allUpdatesTimeMs": 96,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 19,
+     "commitTimeMs": 265,
+     "memoryUsedBytes": 1836704,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 288,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1327232
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 473450,
+     "numRowsUpdated": 26130,
+     "allUpdatesTimeMs": 166,
+     "numRowsRemoved": 376,
+     "allRemovalsTimeMs": 378,
+     "commitTimeMs": 231,
+     "memoryUsedBytes": 131570560,
+     "numRowsDroppedByWatermark": 242,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 144,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 45,
+      "stateOnCurrentVersionSizeBytes": 112818224
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 248371,
+       "1": 197859,
+       "0": 233863
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 257997,
+       "1": 205493,
+       "0": 243020
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 257997,
+       "1": 205493,
+       "0": 243020
+      }
+     },
+     "numInputRows": 26417,
+     "inputRowsPerSecond": 2641.9641964196417,
+     "processedRowsPerSecond": 51394.941634241244,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 2870
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:21:50.001Z",
+   "batchId": 19,
+   "numInputRows": 29361,
+   "inputRowsPerSecond": 2935.8064193580644,
+   "processedRowsPerSecond": 36025.766871165644,
+   "durationMs": {
+    "addBatch": 721,
+    "commitOffsets": 27,
+    "getBatch": 0,
+    "latestOffset": 8,
+    "queryPlanning": 16,
+    "triggerExecution": 815,
+    "walCommit": 42
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:19:25.828Z",
+    "max": "2026-12-10T20:21:49.574Z",
+    "min": "2026-12-10T19:51:42.590Z",
+    "watermark": "2026-12-10T19:53:39.011Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5811,
+     "numRowsUpdated": 3112,
+     "allUpdatesTimeMs": 90,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 22,
+     "commitTimeMs": 251,
+     "memoryUsedBytes": 1849744,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 304,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1327232
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 502087,
+     "numRowsUpdated": 29042,
+     "allUpdatesTimeMs": 123,
+     "numRowsRemoved": 405,
+     "allRemovalsTimeMs": 217,
+     "commitTimeMs": 267,
+     "memoryUsedBytes": 138677568,
+     "numRowsDroppedByWatermark": 271,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 152,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 48,
+      "stateOnCurrentVersionSizeBytes": 117955136
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 257997,
+       "1": 205493,
+       "0": 243020
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 268511,
+       "1": 214024,
+       "0": 253336
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 268511,
+       "1": 214024,
+       "0": 253336
+      }
+     },
+     "numInputRows": 29361,
+     "inputRowsPerSecond": 2935.8064193580644,
+     "processedRowsPerSecond": 36025.766871165644,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 3112
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:22:00.000Z",
+   "batchId": 20,
+   "numInputRows": 17625,
+   "inputRowsPerSecond": 1762.6762676267626,
+   "processedRowsPerSecond": 18650.79365079365,
+   "durationMs": {
+    "addBatch": 852,
+    "commitOffsets": 29,
+    "getBatch": 1,
+    "latestOffset": 3,
+    "queryPlanning": 15,
+    "triggerExecution": 945,
+    "walCommit": 43
+   },
+   "eventTime": {
+    "avg": "2026-12-10T20:19:36.635Z",
+    "max": "2026-12-10T20:21:55.944Z",
+    "min": "2026-12-10T19:51:53.187Z",
+    "watermark": "2026-12-10T19:53:49.574Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5812,
+     "numRowsUpdated": 2135,
+     "allUpdatesTimeMs": 86,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 27,
+     "commitTimeMs": 277,
+     "memoryUsedBytes": 1754528,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 320,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1327232
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 519045,
+     "numRowsUpdated": 17422,
+     "allUpdatesTimeMs": 152,
+     "numRowsRemoved": 464,
+     "allRemovalsTimeMs": 128,
+     "commitTimeMs": 293,
+     "memoryUsedBytes": 145136176,
+     "numRowsDroppedByWatermark": 159,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 160,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 44,
+      "stateOnCurrentVersionSizeBytes": 124308504
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 268511,
+       "1": 214024,
+       "0": 253336
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 274864,
+       "1": 219234,
+       "0": 259398
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 274864,
+       "1": 219234,
+       "0": 259398
+      }
+     },
+     "numInputRows": 17625,
+     "inputRowsPerSecond": 1762.6762676267626,
+     "processedRowsPerSecond": 18650.79365079365,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 2135
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:22:10.001Z",
+   "batchId": 21,
+   "numInputRows": 0,
+   "inputRowsPerSecond": 0.0,
+   "processedRowsPerSecond": 0.0,
+   "durationMs": {
+    "addBatch": 289,
+    "commitOffsets": 30,
+    "getBatch": 0,
+    "latestOffset": 7,
+    "queryPlanning": 24,
+    "triggerExecution": 394,
+    "walCommit": 44
+   },
+   "eventTime": {
+    "watermark": "2026-12-10T19:53:55.944Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5812,
+     "numRowsUpdated": 0,
+     "allUpdatesTimeMs": 14,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 19,
+     "commitTimeMs": 394,
+     "memoryUsedBytes": 1625728,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 336,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1327232
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 518744,
+     "numRowsUpdated": 0,
+     "allUpdatesTimeMs": 97,
+     "numRowsRemoved": 301,
+     "allRemovalsTimeMs": 174,
+     "commitTimeMs": 281,
+     "memoryUsedBytes": 147881528,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 168,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 0,
+      "stateOnCurrentVersionSizeBytes": 124308504
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 274864,
+       "1": 219234,
+       "0": 259398
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 274864,
+       "1": 219234,
+       "0": 259398
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 274864,
+       "1": 219234,
+       "0": 259398
+      }
+     },
+     "numInputRows": 0,
+     "inputRowsPerSecond": 0.0,
+     "processedRowsPerSecond": 0.0,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 0
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:22:30.001Z",
+   "batchId": 22,
+   "numInputRows": 0,
+   "inputRowsPerSecond": 0.0,
+   "processedRowsPerSecond": 0.0,
+   "durationMs": {
+    "latestOffset": 8,
+    "triggerExecution": 8
+   },
+   "eventTime": {
+    "watermark": "2026-12-10T19:53:55.944Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5812,
+     "numRowsUpdated": 0,
+     "allUpdatesTimeMs": 14,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 19,
+     "commitTimeMs": 394,
+     "memoryUsedBytes": 1625728,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 336,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1327232
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 518744,
+     "numRowsUpdated": 0,
+     "allUpdatesTimeMs": 97,
+     "numRowsRemoved": 301,
+     "allRemovalsTimeMs": 174,
+     "commitTimeMs": 281,
+     "memoryUsedBytes": 147881528,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 168,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 0,
+      "stateOnCurrentVersionSizeBytes": 124308504
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 274864,
+       "1": 219234,
+       "0": 259398
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 274864,
+       "1": 219234,
+       "0": 259398
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 274864,
+       "1": 219234,
+       "0": 259398
+      }
+     },
+     "numInputRows": 0,
+     "inputRowsPerSecond": 0.0,
+     "processedRowsPerSecond": 0.0,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 0
+   }
+  },
+  {
+   "id": "8e80851f-7b33-447d-8787-aa33d9777dd0",
+   "runId": "13a66c3e-4f43-48dc-8665-a0bce3f9e535",
+   "name": null,
+   "timestamp": "2026-12-10T20:22:40.000Z",
+   "batchId": 22,
+   "numInputRows": 0,
+   "inputRowsPerSecond": 0.0,
+   "processedRowsPerSecond": 0.0,
+   "durationMs": {
+    "latestOffset": 8,
+    "triggerExecution": 8
+   },
+   "eventTime": {
+    "watermark": "2026-12-10T19:53:55.944Z"
+   },
+   "stateOperators": [
+    {
+     "operatorName": "stateStoreSave",
+     "numRowsTotal": 5812,
+     "numRowsUpdated": 0,
+     "allUpdatesTimeMs": 14,
+     "numRowsRemoved": 0,
+     "allRemovalsTimeMs": 19,
+     "commitTimeMs": 394,
+     "memoryUsedBytes": 1625728,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 336,
+      "loadedMapCacheMissCount": 0,
+      "stateOnCurrentVersionSizeBytes": 1327232
+     }
+    },
+    {
+     "operatorName": "dedupe",
+     "numRowsTotal": 518744,
+     "numRowsUpdated": 0,
+     "allUpdatesTimeMs": 97,
+     "numRowsRemoved": 301,
+     "allRemovalsTimeMs": 174,
+     "commitTimeMs": 281,
+     "memoryUsedBytes": 147881528,
+     "numRowsDroppedByWatermark": 0,
+     "numShufflePartitions": 8,
+     "numStateStoreInstances": 8,
+     "customMetrics": {
+      "loadedMapCacheHitCount": 168,
+      "loadedMapCacheMissCount": 0,
+      "numDroppedDuplicateRows": 0,
+      "stateOnCurrentVersionSizeBytes": 124308504
+     }
+    }
+   ],
+   "sources": [
+    {
+     "description": "KafkaV2[Subscribe[sensorler]]",
+     "startOffset": {
+      "sensorler": {
+       "2": 274864,
+       "1": 219234,
+       "0": 259398
+      }
+     },
+     "endOffset": {
+      "sensorler": {
+       "2": 274864,
+       "1": 219234,
+       "0": 259398
+      }
+     },
+     "latestOffset": {
+      "sensorler": {
+       "2": 274864,
+       "1": 219234,
+       "0": 259398
+      }
+     },
+     "numInputRows": 0,
+     "inputRowsPerSecond": 0.0,
+     "processedRowsPerSecond": 0.0,
+     "metrics": {
+      "avgOffsetsBehindLatest": "0.0",
+      "maxOffsetsBehindLatest": "0",
+      "minOffsetsBehindLatest": "0"
+     }
+    }
+   ],
+   "sink": {
+    "description": "org.apache.spark.sql.execution.datasources.noop.NoopTable$@74c50f08",
+    "numOutputRows": 0
+   }
+  }
+ ]
+}
