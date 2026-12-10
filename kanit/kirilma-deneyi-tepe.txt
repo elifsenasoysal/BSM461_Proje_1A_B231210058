@@ -5,6 +5,7 @@ Bir batch'in işleme süresi tetikleme aralığını (10 s) aşarsa iş gelen ve
 etiket      hedef  gözlenen  ort.giriş  ort.işlenen  süre med  süre max  >10 s  birikme max
 hiz-50         50        47         47          733      0.9s      1.5s   0/19            0
 hiz-200       200       185        185         2462      0.9s      1.5s   0/19            0
+hiz-1000     1000       931        931        12493      0.9s      1.3s   0/19            0
 
 hedef: üreticiye verilen --hiz · gözlenen: işin okuduğu kayıt ÷ geçen süre (olay/s)
 birikme: Kafka'daki son ofset − batch'in okuduğu son ofset (kayıt); büyüyorsa iş geride kalıyor
@@ -14,6 +15,8 @@ Durum (state) belleği: koşu boyunca en büyük değer
   hiz-50    1:dedupe                          8677 satır ·      2.8 MB · 323 B/satır
   hiz-200   0:stateStoreSave                  3847 satır ·      1.1 MB · 280 B/satır
   hiz-200   1:dedupe                         34567 satır ·     10.5 MB · 304 B/satır
+  hiz-1000  0:stateStoreSave                  5812 satır ·      1.9 MB · 329 B/satır
+  hiz-1000  1:dedupe                        173473 satır ·     49.3 MB · 284 B/satır
 
 Makine:
   Lenovo 83LY (i7-13650HX, 32 GB), Windows 11, Docker Desktop (WSL2) 16,6 GB bellek ve 20 CPU, Spark local[8]
