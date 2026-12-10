@@ -4,10 +4,27 @@
 > Girecekler: en az üç kırılma noktası (tetikleyen, belirti, ne yaparız); en az biri denenmiş, kanıtı kanit/kirilma-deneyi.*
 > Her bölüm iki soruyu cevaplar: Ne yaptık? Neden böyle yaptık? Her sayının birimi ve kanit/ içindeki kaynağı yazılır.
 
+Sistemimizi bilerek zorladık: bir parçayı durdurduk, işi yarıda kestik, geç veriyi ve yükü artırdık. Her kırılma noktası için üç soruyu cevapladık: ne tetikler, neye bakınca görürüz, ne yaparız. Dört deney gerçekten yapıldı (✅); kalan satırlar ölçüme ya da hesaba dayanan tartışmadır (📝). Denenmeyen satırlar açıkça işaretlidir.
 
-## A'nın kısmı · depolama ve toplu hat (taslak, 2026-12-10)
+## 11.1 Özet
 
-### Kırılma noktaları (Z11 tablosuna girecek satırlar)
+*Tablo 11.1 · Bu sistem nerede kırılır?*
+
+| # | Kırılma noktası | Tetikleyen | Belirti: neye bakınca görürüz? | Ne yaparız? | Durum · kanıt |
+|---|---|---|---|---|---|
+| 1 | Tek S3 düğümü | Toplu iş yazarken depo durur | Uzun kesinti: iş 307 s sessiz bekler, sonra `UnknownHostException`. Kısa kesinti (22 s): **hata yok**, iş 15 s yerine 74 s sürer | Çoğaltmalı depo; iş süresi alarmı | ✅ A · `kanit/kirilma-deneyi-s3-*.txt` |
+| 2 | Nesne deposunda atomik yeniden adlandırma yok | Çıplak Parquet yazması yarıda kesilir | Klasör okunamaz ya da **hatasız eksik** okunur (2.992.770 yerine 1.995.099 satır) | Delta tablosu (aynı kesmede bozulmadı) | ✅ A · `kanit/a10-kesme-*.txt` |
+| 3 | Watermark geç veriye yetmiyor | Geç veri oranı %15'ten %30'a çıkar | Sayıma girmeyen olay %0,56 → **%1,18**: kartın %1 sınırı aşılır. Spark sayacı `numRowsDroppedByWatermark` | Watermark'ı uzatmak (bellek bedeli) ya da çok geç gelenleri toplu hatta düzeltmek | ✅ B · `kanit/akis-watermark-deneyi.txt` |
+| 4 | Akış işinin durum belleği | Yük ve süre: tekrar listesi 28 dk boyunca büyür | Kısa koşularda batch süresi < 1,5 s (kırılma **yok**); durum olay başına 284–348 B büyür. Gerçek ölçekte tepe ~29–35 GB (hesap) | Durumu diskte tutmak (RocksDB), işi birden çok yürütücüye bölmek, watermark'ı kısaltıp düzeltmeyi topluya bırakmak | ✅ C (hız) + 📝 (bellek hesabı) · `kanit/kirilma-deneyi-tepe.txt` |
+| 5 | Tek Kafka düğümü, çoğaltma 1 | Düğüm ya da diski ölür | Üretici zaman aşımı, akış işi durur; tek kopya olduğu için diskteki olaylar kaybolur. `--describe`: `ReplicationFactor: 1`, `Isr: 1` | 3 düğüm, `replication.factor=3`, `min.insync.replicas=2` | 📝 · `kanit/z0_z11_tek_kafka_dugumu.txt` |
+| 6 | Olay kimliği yok; tekrarlar | Üretici aynı olayı ikinci kez gönderir; gerçekte yeniden gönderim bayt bayt aynı gelmeyebilir | Akış sorgusunda tekrarlar sayıma girdi (56 ve 69 kayıt). Toplu hatta ayıklanmasa 20 fazla anomali | Her olaya benzersiz kimlik; toplu ve akışta aynı ayıklama tanımı | 📝 A, B · `kanit/a8-denetim.txt`, `kanit/akis-watermark-deneyi.txt`, `kanit/bolum-dengesi.txt` |
+| 7 | Yarım işlerin dosyaları birikir | Her düşen ya da kesilen yazma | Tablo klasörü büyür, okunan veri değişmez (46 yetim dosya, 53,3 MB) | Düzenli `VACUUM` | 📝 A |
+
+**Hiçbir satır "kırılmaz" demiyor.** 4. satırda hız deneyi kırılma göstermedi; bu, kırılmanın olmadığı değil, **nerede olmayacağının** (işlemci) ölçüldüğü anlamına gelir. Nerede olacağı (bellek) ölçülen olay başına maliyetle hesaplandı (11.4).
+
+## 11.2 Depolama ve toplu hat (A)
+
+### Kırılma noktaları
 
 | Kırılma noktası | Tetikleyen ne? | Belirtisi ne, neye bakınca görürüz? | Ne yaparız? |
 |---|---|---|---|
@@ -16,7 +33,7 @@
 | **Olay kimliği yok** | Yeniden gönderilen olay bayt bayt aynı gelmez (ör. gönderim zamanı eklenir) | Tekrarlar ayıklanmaz, sayımlar şişer. Belirtisi: (sensor_id, olay_zamani) anahtarında birden çok satır (`kanit/a8-denetim.txt`: bugün 5 gerçek çakışma) | Üretici her olaya benzersiz bir kimlik koyar; tekrar o kimlikle ayıklanır (toplu ve akışta aynı tanım) |
 | **Yarım işlerin dosyaları birikir** | Her düşen ya da kesilen yazma | Tablo klasörü büyür ama okunan veri değişmez. Deneylerden sonra 46 yetim dosya, 53,3 MB (en son sürümün okuduğu 30 dosyanın yanında) | Düzenli `VACUUM`; saklama süresi, zaman yolculuğunun ne kadar geriye gideceğine göre seçilir |
 
-### Deney: toplu iş Delta'ya yazarken depo giderse? (`docker compose stop s3`)
+### Deney 1: toplu iş Delta'ya yazarken depo giderse? (`docker compose stop s3`)
 
 **Ne yaptık?** Toplu işin yazma yolunu (ham JSON → temizle → Delta overwrite, 3 milyon satır) başlattık. İlk veri dosyası depoya yazıldığı anda `docker compose stop s3` çalıştırdık (`is/kirilma_s3.sh`). İki senaryo denedik: depo geri gelmiyor (uzun) ve depo 20 s sonra yeniden başlatılıyor (kısa).
 
@@ -31,3 +48,62 @@
 2. Toplu işin süresini izler, normalin 2 katını geçince uyarı verirdik. Kısa kesinti hiçbir hata satırı bırakmıyor; tek belirtisi süre.
 3. Düşen işi orkestratör (ör. Airflow) yeniden başlatırdı. Bu güvenli, çünkü Delta'ya yazma ya bütünüyle oluyor ya hiç olmuyor.
 4. Yetim dosyaları düzenli `VACUUM` ile temizlerdik.
+
+## 11.3 Akış hattı: geç veri (B)
+
+Ayrıntı: Bölüm 8.3. Watermark 28 dk sabitken geç veri oranı kart değerinden (%15) iki katına (%30) çıkarıldı. Sayıma girmeyen olay %0,56'dan **%1,18**'e çıktı; kartın kayıp sınırı (%1) aşıldı (`kanit/akis-watermark-deneyi.txt`).
+
+- **Neye bakınca gördük?** Spark'ın `numRowsDroppedByWatermark` sayacı ve Kafka'dan okunan kayıt − çıktıda sayılan olay farkı.
+- **Gerçek sistemde ne yapardık?** Kayıp oranını sürekli izleyip eşiğe yaklaşınca uyarmak. Watermark'ı uzatmak kaybı azaltır ama bekletilen durumu (bellek) büyütür (11.4). Ya da watermark'ı tutup çok geç gelen olayları ham veriden toplu hatta yeniden hesaplamak.
+
+## 11.4 Tepe yük ve durum belleği (C)
+
+### Ne yaptık?
+
+Kart, tepe yükü ortalamanın 4 katı olarak veriyor. Akış işinin yük arttıkça geride kalıp kalmadığını ve hangi kaynağın büyüdüğünü ölçtük (`is/kirilma_tepe.py`).
+
+- **Akış işi:** hattın stateful adımlarının aynısı. Kafka `sensorler` → JSON → watermark 28 dk → tekrar ayıklama (bütün alanlar, toplu hatla aynı tanım) → 1 dk pencere × sensör: olay ve anomali sayımı. Çıktı modu `update`, tetikleme 10 s. Çıktı `noop` sink'ine gitti: ölçülen şey işleme ve durum, yazma maliyeti değil.
+- **Yük düzeyleri:** 50 olay/s (B'nin deneylerindeki normal yük), 200 (kartın tepe oranı, 4×), 1.000 ve 3.000. Her düzeyde üretici 180 s çalıştı; koşular arasında değişen tek ayar üreticinin hızıydı.
+- **Makine:** Lenovo 83LY (i7-13650HX, 32 GB), Windows 11, Docker Desktop (WSL2) 16,6 GB · 20 CPU. Ekipteki öteki ölçümlerle aynı koşulda olsun diye Spark 8 çekirdekle sınırlandı (`local[8]`); sürücü belleği 1 GB (kit varsayılanı).
+
+**Kırılma ölçütü:** Bir batch 10 saniyelik veriyi işler. İşleme süresi 10 s'yi aşarsa iş gelen veriye yetişemez, Kafka'da işlenmeyi bekleyen kayıt (birikme) her batch'te büyür ve uyarı gecikir.
+
+### Ne gördük?
+
+*Tablo 11.2 · Tepe yük deneyi (`kanit/kirilma-deneyi-tepe.txt`, `kanit/kirilma-tepe/ilerleme-*.json`)*
+
+| Hedef (olay/s) | Üreticinin gönderdiği | Batch süresi medyan / en büyük | 10 s'yi aşan batch | Birikme | Tekrar ayıklama durumu (koşu sonu) | Olay başına |
+|---|---|---|---|---|---|---|
+| 50 | 8.839 olay → 49 olay/s | 0,9 / 1,5 s | 0 / 19 | 0 | 8.677 olay · 2,8 MB | 323 B |
+| 200 (4×) | 35.173 → 195 | 0,9 / 1,5 s | 0 / 19 | 0 | 34.567 · 10,5 MB | 304 B |
+| 1.000 | 176.526 → 981 | 0,9 / 1,3 s | 0 / 19 | 0 | 173.473 · 49,3 MB | 284 B |
+| 3.000 | 528.330 → 2.935 | 0,7 / 1,3 s | 0 / 20 | 0 | 519.045 · 180,7 MB | 348 B |
+
+1. **Hız işi kırmadı.** Yük 60 katına çıktı, batch süresi hiçbir koşuda 1,5 s'yi aşmadı ve hiç birikme olmadı. Kartın tepe oranında (4×) iş rahat. Batch süresini veri miktarı değil her batch'te tekrarlanan sabit işler (Kafka bağlantısı, durumun ve checkpoint'in diske yazılması) belirliyor. Üretici de her düzeyde hedefin %97–98'ine ulaştı; sınır üreticide de çıkmadı.
+2. **Büyüyen tek şey durum.** Tekrar ayıklama listesi her koşuda okunan olayların neredeyse tamamını tutuyor, çünkü koşular (3 dk) watermark'tan (28 dk) kısa: hiçbir olay listeden düşmedi. Liste büyüdükçe batch süresi de yavaşça arttı (hiz-200: 13. batch'te 0,4 s → 19. batch'te 0,8 s). Olay başına maliyet dört yük düzeyinde **284–348 B** aralığında kaldı.
+
+**Neye bakınca gördük?** Spark'ın batch başına ilerleme kayıtları: `durationMs.triggerExecution` (işleme süresi), Kafka'daki son ofset − batch'in okuduğu son ofset (birikme), `stateOperators[].numRowsTotal` ve `memoryUsedBytes` (durum). Üreticinin `toplam … olay` satırı.
+
+### Nerede kırılır? (hesap, denenmedi)
+
+Kısa koşular durumun tam boyutuna ulaşmadı. Liste 28 dakika büyüyüp sonra sabitlenir:
+
+| | 28 dk'daki olay | Durum (284–348 B/olay) | Spark sürücüsü 1 GB'a göre |
+|---|---|---|---|
+| Deneyin en yüksek yükü (3.000 olay/s) | ~5 milyon | ~1,4–1,8 GB | **aşar** |
+| Kart ortalaması (15.000 olay/s) | ~25 milyon | ~7–9 GB | aşar |
+| Kart tepesi (60.000 olay/s) | ~100 milyon | ~29–35 GB | aşar |
+
+Yani hiz-3000 koşusu 28 dakika sürseydi kitteki iş büyük olasılıkla bellek yetmediği için düşerdi. Bunu denemedik. Sonuç Bölüm 4.5'teki kararla aynı: bu hatta ilk tıkanan kaynak işlemci değil **bellek**.
+
+**Gerçek bir sistemde ne yapardık?**
+1. Durumu bellek yerine diskte tutan durum deposu (RocksDB) kullanırdık.
+2. İşi birden çok yürütücüye bölerdik; durum `sensor_id`'ye göre paylaşılır (Kafka bölüm sayısı da buna göre).
+3. Durum boyutunu (`numRowsTotal`, `memoryUsedBytes`) ve batch süresini izler, süre tetikleme aralığına yaklaşınca uyarırdık.
+4. Watermark'ı kısaltıp çok geç gelen olayları ham veriden toplu hatta düzeltirdik; bu, kayıp sınırı ile bellek arasındaki çekişmeyi yeniden kurar (11.3).
+
+**Sınırlar.** Tek makinede ölçüldü. `memoryUsedBytes`, durumun bellekte tutulan eski sürümlerini de içerir; olay başına değer yaklaşıktır. Çıktı yazılmadı (`noop`); gerçek hatta servis deposuna yazma ek yüktür.
+
+## 11.5 Tek Kafka düğümü (denenmedi)
+
+Kitte Kafka tek düğüm; `sensorler` konusunun 3 bölümünün her biri tek kopya (`ReplicationFactor: 1`, `Isr: 1`; `kanit/z0_z11_tek_kafka_dugumu.txt`). Düğüm durursa üretici yeniden dener, sonra zaman aşımıyla mesajları kaybeder; akış işi yeni veri alamaz. Düğümün diski kaybolursa henüz işlenmemiş olaylar da gider. Üretimde 3 düğüm ve `min.insync.replicas=2` ile `acks=all` bir düğüm kaybında yazmanın sürmesini sağlar (Bölüm 3, Tablo 3.3).
