@@ -49,3 +49,16 @@ A'nın bütün kararları gerekçeleriyle: [kararlar-A.md](kararlar-A.md). Sunum
 - **Z1:** Olay başına ~143,5 bayt ölçüldü (410,7 MiB / 3.000.000 satır). Kartın hızıyla ~186 GB ham JSON/gün eder. JSON/Parquet(zstd) oranı ~12, yani ~15 GB Parquet/gün (`rapor/kararlar-A.md` Karar 3). Kendi hesabınızla karşılaştırın.
 - **Z10:** Kirli veri tablosu hazır: `kanit/kirli-veri.csv`. Grafikler: `analiz/grafik-1…3`.
 - **Z11 adayları (A tarafı):** (1) olay kimliği yok, tekrar ayıklama bayt bayt aynılığa dayanıyor; (2) tek S3 düğümü, `docker compose stop s3` deneyini A yapacak; (3) nesne deposunda atomik yeniden adlandırma yok: yarıda kesilen çıplak Parquet yazması ya veriyi siliyor ya da hatasız eksik okunuyor (1.995.099 / 2.992.770 satır); Delta'da tablo bozulmuyor. Denendi, kanıt `kanit/a10-kesme-*.txt` (kararlar-A.md Karar 9).
+
+## B'den notlar (2026-12-10)
+
+Ayrıntılar ve gerekçeler: [08-akis-hatti.md](08-akis-hatti.md) (Z8) ve `kanit/akis-watermark-deneyi.txt`.
+
+**A için**
+- **Senaryo kartındaki çekişme:** Deneyde watermark 28 dk ve `update` modu kullanıldı. Kart oranında (%15 geç) sayıma girmeyen olay %0,56 (sınır en fazla %1). Kafka kayıt zaman damgasından (CreateTime) Spark batch commit'ine kadar gözlenen en büyük süreler 11,9 ve 12,1 s. `append` modunda yaklaşık hesap ~1.740 s, 10 dk hedefini aşar. Uçtan uca 600 s hedefi henüz ölçülmedi (Bölüm 8.2–8.4).
+- **Tekrarlar:** Aynı Kafka mesaj gövdesine göre 56 ve 69 tekrar kaydı sayıldı. Deney sorgusu bu tekrarları ayıklamadı (Bölüm 8.4).
+
+**C için**
+- **Geç veri kırılması:** Watermark deneyi kapsamında ölçülen kırılma bulgusu: geç oran %30'a çıkınca watermark 28 dk ile sayıma girmeyen olay %1,18, kayıp sınırı (en fazla %1) aşılıyor (`kanit/akis-watermark-deneyi.txt`, Bölüm 8.3).
+- **Ek A, Kafka zamanı:** Konu `CreateTime` kullanıyor; kaydın zaman damgası, üreticinin kayda verdiği zaman damgasıdır. Ek A'daki "Kafka'ya ulaşma anı" ifadesi düzeltilmeli (Bölüm 8.1).
+- **Kurulum notu (ekip kararı bekliyor):** Windows'ta S3 sağlık kontrolü düşüyor: busybox `localhost`'u `::1`'e çözüyor, SeaweedFS yalnız IPv4 dinliyor. Geçici çözüm: `docker compose up -d` ardından `docker compose up -d --no-deps s3-kur spark araclar`. `docker-compose.yml` ekip kararına kadar değiştirilmedi.
