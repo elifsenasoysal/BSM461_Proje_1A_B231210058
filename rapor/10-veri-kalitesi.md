@@ -4,6 +4,16 @@
 > Girecekler: KVKK notu; kirli veri tablosu (kaç kayıt, hangi kusur, ne yaptık); iki grafik + bulgu cümleleri
 > Her bölüm iki soruyu cevaplar: Ne yaptık? Neden böyle yaptık? Her sayının birimi ve kanit/ içindeki kaynağı yazılır.
 
+## KVKK notu
+ 
+**Ne yaptık?** Veri sözlüğündeki her alanı (Ek A) kişiyi tanımlayıp tanımlamadığına göre inceledik. Olaylarda ve sensör tablosunda ad, IP adresi, cihaz sahibi gibi kişiye bağlanabilen bir alan yoktur: ölçümler makinelere aittir, konum yalnız bölge düzeyindedir (7 bölge). Bu yüzden veriyi maskelemeden işledik ve sakladık.
+ 
+**Neden yeterli değil, ne zaman değişir?** Kişisel veri olup olmadığı alanın kendisine değil, neyle birleştirilebildiğine bağlıdır. Sensörler bir evin içine ya da bir çalışanın üzerine takılı olsaydı, `sensor_id` + konum + zaman birlikte bir kişinin nerede, ne zaman bulunduğunu dolaylı olarak gösterebilirdi. O durumda:
+- sensör ↔ kişi/adres eşleşmesini ayrı, erişimi kısıtlı bir tabloda tutardık;
+- analiz tablolarında konumu bölge düzeyinde bırakır, daha ince konum tutmazdık;
+- ham veriyi kartın gerektirdiği 30 günden uzun saklamazdık (saklama sınırlaması).
+ 
+---
 ## A'nın kısmı · kirli veri kararı ve grafikler (taslak, 2026-12-10)
 
 ### Kirli veri: ne yaptık, neden?
