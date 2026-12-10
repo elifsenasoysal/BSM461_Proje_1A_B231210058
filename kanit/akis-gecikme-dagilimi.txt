@@ -1,0 +1,40 @@
+Akış gecikme dağılımı · konu sensorler · ölçüm 2026-12-10 14:23 UTC
+Makine: Acer Extensa 215-54G i5-1135G7 16 GB · Windows 11 · Docker Desktop (WSL2) 8,2 GB 8 CPU · Spark local[*] driver 1g
+
+── Okunan aralık (ofsetler üretici koşusundan hemen önce ve hemen sonra alındı)
+  bölüm 0:    2984 →    7933     4949 kayıt (okunan 4949)
+  bölüm 1:    2574 →    6886     4312 kayıt (okunan 4312)
+  bölüm 2:    3308 →    8806     5498 kayıt (okunan 5498)
+  toplam: 14759 kayıt · aralıktan beklenen 14759 ✓
+  Kafka zamanı: 2026-12-10 14:00:22 – 2026-12-10 14:05:22 UTC (300 s)
+  timestampType: CreateTime (0) 14759 kayıt · LogAppendTime (1) 0 kayıt
+  olay_zamani çözülemeyen kayıt: 0
+
+── Tekrar
+  farklı olay (farklı gövde): 14731
+  tekrar kaydı, doğrudan sayım (kayıt − farklı olay): 28 · 28 olay birden çok kez yazılmış, en çok 2 kopya
+  üreticinin gönderilen sayısı: 14731 → kayıt − gönderilen = 28 · doğrudan sayımla aynı
+
+── Gecikme = kafka_zamani − olay_zamani (14731 farklı olay)
+  zamanında (≤ 1000 ms): 12506 olay · en küçük 0 ms, en büyük 1 ms
+  geç (> 1000 ms): 2225 olay · geç oranı %15,10 · en küçük 30,6 s
+  tüm olaylar:
+    p50      0,0 s (0,00 dk)
+    p90      638,8 s (10,65 dk)
+    p99      1681,6 s (28,03 dk)
+    en büyük 1799,4 s (29,99 dk)
+  yalnız geç olaylar:
+    p50      916,1 s (15,27 dk)
+    p90      1624,4 s (27,07 dk)
+    p99      1784,5 s (29,74 dk)
+    en büyük 1799,4 s (29,99 dk)
+
+── Watermark W için tahmini kayıp (sayıma girmeyen olay ÷ tüm farklı olaylar)
+  W =  2 dk: bir dakikalık pencere varsayımıyla tahmini kayıp %14,12 (2080 olay) · gecikme > W: %14,39 (2120 olay)
+  W = 10 dk: bir dakikalık pencere varsayımıyla tahmini kayıp %10,12 (1491 olay) · gecikme > W: %10,33 (1522 olay)
+  W = 20 dk: bir dakikalık pencere varsayımıyla tahmini kayıp %4,83 (712 olay) · gecikme > W: %5,12 (754 olay)
+  W = 28 dk: bir dakikalık pencere varsayımıyla tahmini kayıp %0,75 (110 olay) · gecikme > W: %1,03 (151 olay)
+  W = 30 dk: bir dakikalık pencere varsayımıyla tahmini kayıp %0,00 (0 olay) · gecikme > W: %0,00 (0 olay)
+  Varsayımlar: watermark ≈ kaydın Kafka zamanı − W. Spark watermark'ı batch aralarında ilerletir ve
+  ilk batch'lerde 0'dır; bu yüzden akış işinde gerçekte atılan sayı bu tahminden biraz düşük olabilir.
+  Kesin değer akış işinin kendi sayımıyla ölçülmelidir.
