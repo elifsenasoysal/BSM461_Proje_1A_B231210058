@@ -1,0 +1,5 @@
+Picked up JAVA_TOOL_OPTIONS: -XX:+IgnoreUnrecognizedVMOptions -XX:UseSVE=0
+Topic: sensorler        TopicId: QsJvFB4OSYKs8ExE4BdGhA PartitionCount: 3  ReplicationFactor: 1     Configs:
+        Topic: sensorler        Partition: 0    Leader: 1       Replicas: 1Isr: 1   Elr:    LastKnownElr:
+        Topic: sensorler        Partition: 1    Leader: 1       Replicas: 1Isr: 1   Elr:    LastKnownElr:
+        Topic: sensorler        Partition: 2    Leader: 1       Replicas: 1Isr: 1   Elr:    LastKnownElr:
