@@ -53,12 +53,20 @@ Okuma süresi (H1 §5, NVMe ~5.000 MB/s varsayımı, hesap): 450 GB Parquet ≈ 
 
 ## 4.5 İlk tıkanan bileşen
 
-**Akış işinin bellek durumu (tahmin, ölçülmedi).**
-Kayıp sınırı (%1) için watermark ~28 dk olmalı (B, Z8). Tekrar ayıklama (`dropDuplicates` + watermark) son 28 dakikanın olaylarını bellekte tutar:
-- ortalamada 15.000 × 60 × 28 ≈ 25 milyon olay × 143,5 B ≈ **3,6 GB**
-- tepede 60.000 × 60 × 28 ≈ 100 milyon olay ≈ **14,5 GB**
+**Akış işinin bellekteki durumu (olay başına maliyet ölçüldü, gerçek ölçeğe hesapla taşındı).**
 
-Bunlar ham bayt; H1 §3'e göre bellekte nesne olarak tutulan veri 3–5 kat büyüyebilir. Yani tepe saatinde tek bir sürücünün belleği yetmeyebilir. Ağ ve disk hızı ise bu ölçekte sorun değil. İlk tıkanacak yer **bellek** (H1'in 1. darboğazı).
+Kayıp sınırı (%1) için watermark 28 dk (Bölüm 8.2). Tekrar ayıklama (`dropDuplicates` + watermark) son 28 dakikanın olaylarını bellekte tutar.
+
+**Ölçüm.** Tepe yük deneyinde (Bölüm 11.4) aynı adımları yapan akış işi dört yük düzeyinde çalıştırıldı. Tekrar ayıklama durumunun Spark'ın bildirdiği bellek kullanımı olay başına **284–348 bayt** çıktı (`kanit/kirilma-deneyi-tepe.txt`; 8.677 ile 519.045 olay arası, dört koşu). Spark'ın bu sayacı durumun bellekteki eski sürümlerini de içerdiği için değer yaklaşıktır.
+
+**Hesap (gerçek ölçek):**
+
+| | 28 dk'daki olay | Durum belleği (284–348 B/olay) |
+|---|---|---|
+| Ortalama (15.000 olay/s) | 15.000 × 60 × 28 ≈ 25 milyon | **~7–9 GB** |
+| Tepe (60.000 olay/s) | 60.000 × 60 × 28 ≈ 100 milyon | **~29–35 GB** |
+
+Aynı deneyde batch işleme süresi hiçbir yük düzeyinde 1,5 s'yi aşmadı (tetikleme aralığı 10 s); işlemci ve aktarım bu ölçekte sorun değil. Kitteki Spark sürücüsünün belleği 1 GB (`spark-defaults.conf`); tek makinede ~3 milyon olaylık durum bu sınıra ulaşır. Gerçek ölçekte ilk tıkanacak yer **bellek** (H1'in 1. darboğazı).
 
 ## 4.6 Veri 10 ve 100 katına çıksaydı
 
@@ -68,7 +76,7 @@ Bunlar ham bayt; H1 §3'e göre bellekte nesne olarak tutulan veri 3–5 kat bü
 | Tepe giriş | 8,6 MB/s | 86 MB/s | 861 MB/s |
 | 30 gün ham JSON | 5,6 TB | 56 TB | 558 TB |
 | 30 gün Parquet | 450 GB | 4,5 TB | 45 TB |
-| Akış durumu (tepe, ham) | ~14,5 GB | ~145 GB | ~1,45 TB |
+| Akış durumu (tepe, ölçülen olay başı maliyetle) | ~29–35 GB | ~290–350 GB | ~2,9–3,5 TB |
 
 **10 katında:**
 - Parquet bile birkaç TB → toplu işleme için **Spark kümesi** gerekli (H1: "> birkaç TB").
@@ -78,7 +86,7 @@ Bunlar ham bayt; H1 §3'e göre bellekte nesne olarak tutulan veri 3–5 kat bü
 **100 katında:**
 - 558 TB ham JSON: ham veriyi JSON yerine sıkıştırılmış ikili biçimde (ör. Avro/Parquet) saklamak ya da ham saklama süresini kısaltmak zorunlu hale gelir.
 - 861 MB/s giriş tek bir ağ bağlantısını aşar → birçok Kafka düğümü, birçok bölüm.
-- ~28 dk watermark'ın durum maliyeti (~1,45 TB) savunulamaz → watermark kısaltılıp geç gelen veri ayrı bir düzeltme hattıyla (toplu) işlenir; kayıp sınırı ile uyarı süresi çekişmesi yeniden kurulur.
+- ~28 dk watermark'ın durum maliyeti (~3 TB) savunulamaz → watermark kısaltılıp geç gelen veri ayrı bir düzeltme hattıyla (toplu) işlenir; kayıp sınırı ile uyarı süresi çekişmesi yeniden kurulur.
 
 ## 4.7 Neyi seçmedik?
 
