@@ -1,0 +1,85 @@
+Bölüm dengesi: aday anahtarların 8 bölüme dağılımı ve tekrarın S2 sonucuna etkisi
+Ölçüm anı: 2026-12-10 19:40:06 UTC
+Makine: Acer Extensa 215-54G i5-1135G7 16 GB · Windows 11 · Docker Desktop (WSL2) 8,2 GB 8 CPU · Spark local[*] driver 1g
+
+── Veri
+  kaynak: s3a://ham/iot/ (30 dosya) · üretim: is/toplu_veri_yeniden_uret.py --uretim-gunu 2026-12-09
+  ham satır: 3.000.000 (beklenen 3.000.000, kanit/a8-toplu.txt: aynı)
+  temiz satır: 2.992.770 (beklenen 2.992.770: aynı) · karantina: 1.227 · temizleme: is/sorgular.py temizle()
+  olay_zamani: 2026-11-09 00:00:00.112000 … 2026-12-08 23:59:58.615000 (UTC)
+  tarih: 2026-11-09 … 2026-12-08 · 30 gün · olay saati: 720
+  tarih alanı: to_date(olay_zamani), oturum saat dilimi UTC (temizle()). Türkiye günü değil.
+  ham klasör adındaki tarih= ile to_date(olay_zamani) farklı olan satır: 0 (çözülemeyen olay_zamani da farklı sayılır)
+
+── Ölçüm tanımları
+  en büyük anahtarın payı = en çok satırı olan anahtarın satırı ÷ temiz satır (eşit dağılımda 1 ÷ anahtar sayısı)
+  en dolu ÷ ortalama = en dolu bölümün satırı ÷ (temiz satır ÷ 8); 1,00 tam denge, 8,00 hepsi tek bölümde
+  bileşik anahtar: Spark iki sütunun birlikte hash'ini alır; Kafka anahtarı "değer1|değer2" metni (varsayımsal)
+  bolge+sensor_id: bolge sensörden belirlendiği için anahtar sayısı sensor_id ile aynıdır; değişen hash girdisidir
+
+── 1. Spark, 8 bölüm
+  repartition(8, anahtar); bölüm numarası spark_partition_id()
+  aday              anahtar   en büyük anahtar  en dolu ÷ ort  boş bölüm   bölüm başına satır (0…7)
+  sensor_id             200      %0,52 (%0,50)           1,35          0   318.050 · 374.977 · 504.073 · 238.088 · 300.329 · 412.488 · 386.020 · 458.745
+  bolge                   7    %14,60 (%14,29)           3,44          4   0 · 1.285.586 · 0 · 848.765 · 0 · 0 · 422.490 · 435.929
+  tarih                  30      %3,34 (%3,33)           1,87          0   399.052 · 598.549 · 99.719 · 99.759 · 698.270 · 498.802 · 199.554 · 399.065
+  bolge+tarih           210      %0,49 (%0,48)           1,30          0   410.984 · 327.326 · 412.117 · 440.430 · 371.236 · 487.457 · 230.111 · 313.109
+  bolge+sensor_id       200      %0,52 (%0,50)           1,25          0   315.544 · 333.629 · 386.259 · 401.433 · 345.914 · 321.370 · 419.539 · 469.082
+  tarih+sensor_id      6000      %0,02 (%0,02)           1,07          0   370.494 · 354.095 · 390.801 · 386.902 · 401.227 · 384.003 · 345.242 · 360.006
+
+  pmod(hash(anahtar), 8) ile repartition sonrası spark_partition_id() sayıları: sensor_id aynı, bolge aynı, tarih aynı, bolge+tarih aynı, bolge+sensor_id aynı, tarih+sensor_id aynı
+
+── 2. Kafka için hesaplanan 8 bölüm
+  crc32(anahtar baytları, UTF-8) % 8 (librdkafka consistent_random); gerçek konudaki sınama: kanit/kafka-bolum-dagilimi.txt
+  aday              anahtar   en büyük anahtar  en dolu ÷ ort  boş bölüm   bölüm başına satır (0…7)
+  sensor_id             200      %0,52 (%0,50)           1,06          0   397.178 · 385.970 · 360.249 · 380.367 · 359.860 · 342.327 · 385.181 · 381.638
+  bolge                   7    %14,60 (%14,29)           2,33          2   432.198 · 432.249 · 0 · 416.345 · 422.490 · 0 · 872.921 · 416.567
+  tarih                  30      %3,34 (%3,33)           1,33          0   299.311 · 299.247 · 399.079 · 498.779 · 498.744 · 299.281 · 299.248 · 399.081
+  bolge+tarih           210      %0,49 (%0,48)           1,11          0   397.847 · 328.278 · 357.156 · 414.922 · 412.911 · 341.702 · 327.526 · 412.428
+  bolge+sensor_id       200      %0,52 (%0,50)           1,11          0   350.316 · 300.862 · 414.355 · 376.492 · 415.777 · 311.753 · 406.402 · 416.813
+  tarih+sensor_id      6000      %0,02 (%0,02)           1,02          0   368.598 · 370.035 · 382.673 · 377.061 · 375.044 · 379.934 · 370.073 · 369.352
+
+── 3. Sıcak nokta çözümü: anahtara sensor_id eklemek (önce → sonra, en dolu ÷ ortalama)
+  bolge → bolge+sensor_id · Spark      : 3,44 → 1,25 · boş bölüm 4 → 0
+  bolge → bolge+sensor_id · Kafka hesap: 2,33 → 1,11 · boş bölüm 2 → 0
+  bolge → bolge+sensor_id · Spark saatlik ortanca: 3,44 → 1,25
+  tarih → tarih+sensor_id · Spark      : 1,87 → 1,07 · boş bölüm 0 → 0
+  tarih → tarih+sensor_id · Kafka hesap: 1,33 → 1,02 · boş bölüm 0 → 0
+  tarih → tarih+sensor_id · Spark saatlik ortanca: 8,00 → 1,29
+
+── 4. Saatlik denge (olay_zamani'nin UTC saati; her saat kendi içinde 8 bölüme)
+  Satırlar olay_zamani'nin UTC saatine göre gruplanır; her saatin satırları aynı bölüm işleviyle 8 bölüme
+  dağıtılır. Toplam dağılım 30 günü birlikte sayar; bu tablo aynı olay saatindeki satırların bölümlere dağılımıdır.
+  aday             dağıtım       saat  en dolu ÷ ort: ortanca  en küçük  en büyük  dolu bölüm: ortanca  en az  en çok
+  sensor_id        Spark          720                    1,35      1,23      1,49                  8,0      8       8
+  sensor_id        Kafka hesap    720                    1,09      1,01      1,19                  8,0      8       8
+  bolge            Spark          720                    3,44      3,25      3,68                  4,0      4       4
+  bolge            Kafka hesap    720                    2,33      2,16      2,52                  6,0      6       6
+  tarih            Spark          720                    8,00      8,00      8,00                  1,0      1       1
+  tarih            Kafka hesap    720                    8,00      8,00      8,00                  1,0      1       1
+  bolge+tarih      Spark          720                    2,40      1,17      4,74                  5,0      3       7
+  bolge+tarih      Kafka hesap    720                    2,32      2,19      2,49                  5,0      5       5
+  bolge+sensor_id  Spark          720                    1,25      1,13      1,37                  8,0      8       8
+  bolge+sensor_id  Kafka hesap    720                    1,15      1,09      1,27                  8,0      8       8
+  tarih+sensor_id  Spark          720                    1,29      1,07      2,03                  8,0      8       8
+  tarih+sensor_id  Kafka hesap    720                    1,09      1,01      1,19                  8,0      8       8
+  En dengesiz saat (Spark), bölüm başına satır:
+    sensor_id        2026-11-15 01:00  402 · 497 · 764 · 319 · 404 · 554 · 520 · 636
+    bolge            2026-11-28 14:00  0 · 1.946 · 0 · 1.159 · 0 · 0 · 576 · 550
+    tarih            2026-12-08 23:00  0 · 0 · 0 · 0 · 0 · 4.084 · 0 · 0
+    bolge+tarih      2026-11-23 05:00  0 · 1.111 · 0 · 587 · 0 · 0 · 0 · 2.473
+    bolge+sensor_id  2026-12-01 06:00  427 · 497 · 546 · 600 · 477 · 448 · 563 · 737
+    tarih+sensor_id  2026-11-10 04:00  461 · 373 · 389 · 1.079 · 483 · 457 · 436 · 565
+
+── 5. Bir olay iki kez gelirse sonuç değişiyor mu? (S2: sensör başına anomali oranı, is/sorgular.py)
+  İki çalıştırma aynı ham satırlarda; yalnız tekrar ayıklama (dropDuplicates) değişir. Ayıklanmamış çalıştırmada
+  satırlara benzersiz kimlik eklenir, böylece dropDuplicates hiçbir satırı birebir aynı bulmaz.
+  temiz satır: ayıklanmış 2.992.770 · ayıklanmamış 2.998.771 · fark 6.001 (ham veride 6.003 tekrar; sensor_id'si olmayanlar iki çalıştırmada da karantinada)
+  S2 ölçüm toplamı (ayıklanmamış − ayıklanmış): 2.997.639 − 2.991.641 = 5.998 · anomali toplamı: 12.114 − 12.094 = 20
+  sensör sayısı: 200 / 200 · ölçümü değişen sensör: 200 · anomali sayısı değişen: 19
+  Oran karşılaştırması S2 işlevinin anomali_yuzde sütunuyla yapılır; bu sütun 3 ondalığa yuvarlanmış yüzdedir:
+    yuvarlanmış oranı değişen sensör: 123 · en büyük fark: sensor-120 %0,346 → %0,358 (0,012 puan)
+    yuvarlamadan (anomali ÷ ölçüm): oranı değişen sensör 200 · en büyük fark sensor-120 0,0121 puan
+  arızalı sensör listesi: aynı (10 / 10: sensor-146, sensor-147, sensor-148, sensor-149, sensor-150, sensor-151, sensor-152, sensor-153, sensor-154, sensor-155)
+  oranı en yüksek 10 sensörün sırası: aynı
+  ayıklanmış S2 ile A'nın analiz/sonuc/s2_sensor_anomali.csv (sensör, ölçüm, anomali): aynı

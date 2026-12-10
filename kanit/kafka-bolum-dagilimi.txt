@@ -1,0 +1,24 @@
+Kafka konusunun bölüm dağılımı: sensorler (3 bölüm, çoğaltma 1)
+Ölçüm anı: 2026-12-10 19:41:25 UTC
+Makine: Acer Extensa 215-54G i5-1135G7 16 GB · Windows 11 · Docker Desktop (WSL2) 8,2 GB 8 CPU · Spark local[*] driver 1g
+
+── Okunan aralık
+  ofset (başlangıç dahil, bitiş hariç): 0:0-28389 · 1:0-24282 · 2:0-30827
+  beklenen kayıt 83.498 · okunan 83.498
+
+── Bölüm başına kayıt (gerçek bölüm numarası)
+   bölüm     kayıt  kayıt payı  sensör    sensör payı  sensör kaydı payı  "None" anahtarlı  boş anahtarlı
+       0    28.389      %34,00      69         %34,50             %33,99                16              7
+       1    24.282      %29,08      58         %29,00             %29,08                 0             10
+       2    30.827      %36,92      73         %36,50             %36,93                 0              1
+  en dolu ÷ ortalama: 1,11 · en az ÷ ortalama: 0,87
+  sensör payı = bölüme düşen sensör anahtarı ÷ bütün sensör anahtarları; sensör kaydı payı aynı oran kayıt üzerinden.
+
+── Anahtar → bölüm (kaydın gerçek mesaj anahtarı)
+  boş olmayan farklı anahtar: 201 (200 sensör + "None") · sensör ve "None" dışında anahtarlı kayıt: 0
+  birden çok bölümde görünen anahtar: 0
+  crc32(anahtar) % 3 (librdkafka consistent_random) ile gerçek bölüm: eşleşen kayıt 83.480 · eşleşmeyen kayıt 0 · eşleşmeyen anahtar 0
+  Üretici anahtarı str(sensor_id) ile yazar (araclar/uretici.py, akis): sensor_id değeri null olan kayıtta anahtar
+  "None" metnidir ve sabit bir bölüme gider; sensor_id alanı hiç olmayan kayıtta anahtar boştur ve librdkafka
+  onu rastgele bölüme yazar. Boş anahtarlı kayıtlar crc32 sınamasına girmez.
+  örnek: None → 0 · sensor-001 → 0 · sensor-002 → 1 · sensor-003 → 0
