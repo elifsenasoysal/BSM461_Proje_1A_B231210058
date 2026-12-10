@@ -44,10 +44,14 @@ bash is/a10_kesme.sh delta 1            # Delta tablosuna yazarken kes
 bash is/a10_kesme.sh parquet 1          # çıplak Parquet: dosyalar geçici klasördeyken kes
 bash is/a10_kesme.sh parquet 0 son      # çıplak Parquet: dosyalar son yerine taşınırken kes
 
-# 8) Kararların denetimi (tekrar tanımı, değer aralıkları, anomali tanımı, gün sınırı) → kanit/a8-denetim.txt
+# 8) Adım 14 · kırılma deneyi: toplu iş yazarken S3 durursa → kanit/kirilma-deneyi-s3-*.txt (her biri ~1–6 dk)
+bash is/kirilma_s3.sh 0                 # depo geri gelmiyor
+bash is/kirilma_s3.sh 20                # depo 20 s sonra geri geliyor
+
+# 9) Kararların denetimi (tekrar tanımı, değer aralıkları, anomali tanımı, gün sınırı) → kanit/a8-denetim.txt
 docker compose exec araclar python analiz/a8_denetim.py
 
-# 9) Grafikler (kendi bilgisayarınızda, pandas + matplotlib) → analiz/grafik-*.png
+# 10) Grafikler (kendi bilgisayarınızda, pandas + matplotlib) → analiz/grafik-*.png
 python analiz/grafikler.py
 ```
 

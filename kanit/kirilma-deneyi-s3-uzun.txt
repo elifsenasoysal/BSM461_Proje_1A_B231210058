@@ -1,0 +1,23 @@
+Kırılma deneyi · toplu iş Delta'ya yazarken S3 durduruldu · 2026-12-10 13:45:50
+Senaryo: uzun kesinti (depo, iş bitene ya da 480 s geçene kadar kapalı)
+Önce:
+   DESCRIBE HISTORY: sürüm 0 WRITE (ilk yükleme: 29 gün) · sürüm 1 WRITE (yeni gün: 2026-12-08)
+   okunan tablo (en son sürüm): 2,992,770 satır · 30 gün
+   klasörde 68 veri dosyası · günlükte kayıtlı (okunan) 30 · günlükte olmayan, yarıda kalan işin yazdığı 38 dosya (44.0 MB)
+S3 durduruldu (iş ilk dosyalarını yazıyordu)
+İş bitti: S3 durdurulduktan 307.3 s sonra · çıkış kodu 1 · 'YAZMA BİTTİ': 0
+S3A yeniden deneme ayarları: fs.s3a.attempts.maximum=20 · fs.s3a.retry.limit=7 · fs.s3a.retry.interval=500ms · fs.s3a.connection.establish.timeout=5000 · fs.s3a.connection.timeout=200000
+İşin günlüğünden ilk hata satırları:
+   org.apache.hadoop.fs.s3a.AWSClientIOException: getFileStatus on s3a://tablolar/iot/tarih=2026-11-15/part-00002-dd8984f4-6455-41aa-94da-74b3ecfdf16f.c000.zstd.parquet: com.amazonaws.SdkClientException: Unable to execute H
+   Caused by: com.amazonaws.SdkClientException: Unable to execute HTTP request: s3: Name or service not known
+   Caused by: java.net.UnknownHostException: s3: Name or service not known
+   10:51:27 ERROR Executor: Exception in task 2.0 in stage 15.0 (TID 78)
+   org.apache.spark.SparkException: [TASK_WRITE_FAILED] Task failed while writing rows to s3a://tablolar/iot.
+   Caused by: org.apache.hadoop.fs.s3a.AWSClientIOException: getFileStatus on s3a://tablolar/iot/tarih=2026-11-15/part-00002-dd8984f4-6455-41aa-94da-74b3ecfdf16f.c000.zstd.parquet: com.amazonaws.SdkClientException: Unable t
+Sonra (S3 yeniden ayakta):
+Kesmeden sonra · s3a://tablolar/iot
+   DESCRIBE HISTORY: sürüm 0 WRITE (ilk yükleme: 29 gün) · sürüm 1 WRITE (yeni gün: 2026-12-08)
+   okunan tablo (en son sürüm): 2,992,770 satır · 30 gün
+   klasörde 76 veri dosyası · günlükte kayıtlı (okunan) 30 · günlükte olmayan, yarıda kalan işin yazdığı 46 dosya (53.3 MB)
+   _delta_log: 00000000000000000000.json, 00000000000000000001.json
+   → yarıda kalan işin dosyaları klasörde ama günlüğe commit edilmedi; okuyucu onları görmez.

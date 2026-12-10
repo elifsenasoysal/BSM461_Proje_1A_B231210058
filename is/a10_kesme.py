@@ -66,6 +66,10 @@ elif arg.yaz:
     # böylece yazma kesilecek kadar uzun sürüyor (yönerge 10.4).
     temiz, _ = temizle(spark.read.schema(SEMA).json(HAM), sensorler(spark))
     df = temiz.drop("bolge_duzeltildi", "tr_saat").repartition("tarih").write.mode("overwrite").partitionBy("tarih")
+    hc = spark._jsc.hadoopConfiguration()
+    print("S3A yeniden deneme ayarları: " + " · ".join(
+        f"{k}={hc.get(k)}" for k in ("fs.s3a.attempts.maximum", "fs.s3a.retry.limit", "fs.s3a.retry.interval",
+                                     "fs.s3a.connection.establish.timeout", "fs.s3a.connection.timeout")), flush=True)
     print(f"YAZMA BAŞLADI {time.time():.3f} → {HEDEF[arg.yaz]}", flush=True)
     if arg.yaz == "delta":
         df.format("delta").option("userMetadata", "kesme deneyi: baştan yazma").save(TABLO)
@@ -83,11 +87,20 @@ else:
                                                          for r in gecmis))
         guncel = spark.read.format("delta").load(TABLO)
         okunan = {p.split("/iot/", 1)[1] for p in guncel.inputFiles()}
+        # Günlükte herhangi bir sürümde 'add' ile kaydedilmiş dosyalar: eski sürümlerin dosyaları da burada
+        # (zaman yolculuğu bunları okur). Hiçbir sürümde kaydı olmayan dosya = yarıda kalan bir işin yazdığı.
+        log = spark.read.json(f"{TABLO}/_delta_log/*.json")
+        kayitli = ({r["p"] for r in log.filter(F.col("add").isNotNull()).select(F.col("add.path").alias("p")).collect()}
+                   if "add" in log.columns else set())
+        kayitli = {jvm.java.net.URLDecoder.decode(p, "UTF-8") for p in kayitli}
         veri = [(a, b) for a, b in n if a.endswith(".parquet")]
-        yetim = [(a, b) for a, b in veri if a not in okunan]
+        eski = [(a, b) for a, b in veri if a in kayitli and a not in okunan]
+        yetim = [(a, b) for a, b in veri if a not in kayitli]
         satir.append(f"   okunan tablo (en son sürüm): {ozet(guncel)}")
-        satir.append(f"   klasörde {len(veri)} veri dosyası · günlükte kayıtlı (okunan) {len(okunan)} · "
-                     f"günlükte olmayan, yarıda kalan işin yazdığı {len(yetim)} dosya ({sum(b for _, b in yetim) / 1e6:.1f} MB)")
+        satir.append(f"   klasörde {len(veri)} veri dosyası · en son sürümün okuduğu {len(okunan)} · "
+                     f"eski sürümlerin dosyası (zaman yolculuğu için duruyor) {len(eski)} · "
+                     f"hiçbir sürümde kaydı olmayan, yarıda kalan işlerin yazdığı {len(yetim)} dosya "
+                     f"({sum(b for _, b in yetim) / 1e6:.1f} MB)")
         satir.append("   _delta_log: " + ", ".join(a.split("/")[-1] for a, _ in sorted(n) if a.startswith("_delta_log/")))
         satir.append("   → yarıda kalan işin dosyaları klasörde ama günlüğe commit edilmedi; okuyucu onları görmez.")
     else:

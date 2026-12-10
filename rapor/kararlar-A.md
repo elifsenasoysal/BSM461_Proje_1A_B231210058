@@ -333,3 +333,31 @@ kesildiği kayıtta görünsün diye.
   vermeyen eksik sonuç.
 - *"Ctrl+C'yi elle yapmadınız mı?"* Ctrl+C terminalin işe SIGINT göndermesidir; betik aynı sinyali gönderiyor.
   Farkı, kesme anının kayıtlı ve tekrarlanabilir olması.
+
+---
+
+## Karar 10 · Kırılma deneyi: toplu iş yazarken S3'ü durdurmak (Z11, Adım 14)
+
+**Ne?** `is/kirilma_s3.sh`: toplu işin Delta'ya yazması başlar, ilk dosya depoya düşünce `docker compose stop s3`.
+İki senaryo: depo geri gelmiyor · depo 20 s sonra geri geliyor. Tam metin: `rapor/11-kirilma.md`, A'nın kısmı.
+
+**Neden bu deney?** Yönergenin örneklerinden biri ("toplu iş yazarken depo giderse?"). Bizim hattın en zayıf
+noktası da bu: bütün veri (ham, Parquet, Delta) tek bir SeaweedFS kapsayıcısında.
+
+**Sonuç** (`kanit/kirilma-deneyi-s3-uzun.txt`, `-kisa.txt`):
+
+| | Uzun kesinti | Kısa kesinti (22,1 s) |
+|---|---|---|
+| İş | 307 s sessiz bekleme, sonra `UnknownHostException` ile düştü | toparlandı, tamamlandı |
+| Süre | — | yazma 73,7 s (kesintisiz 13,6 / 15,9 s) |
+| Hata satırı | var | **yok** |
+| Delta tablosu | sürüm 1, 2.992.770 satır, bozulmadı | sürüm 2, 2.992.770 satır |
+
+**Hoca sorarsa:**
+- *"Neden 5 dakika bekledi?"* S3A istemcisi bağlantı hatasını geçici sayıp yeniden deniyor: SDK 20 deneme, S3A 7
+  deneme, aralarında artan bekleme (`fs.s3a.attempts.maximum`, `fs.s3a.retry.limit`, `fs.s3a.retry.interval`;
+  işin çıktısına yazdırdık). Kısa kesintiyi bu kurtardı, uzun kesintide de hatayı 5 dakika geciktirdi.
+- *"Bu ayarları değiştirir miydiniz?"* Tek başına hayır; senaryomuzda toplu iş için gecikme sınırı dakikalar
+  değil saatler mertebesinde. Asıl eksik izleme: kısa kesinti hiçbir hata bırakmıyor, ancak süre alarmı yakalar.
+- *"Akış hattına ne olur?"* Denemedik (B'nin alanı). Beklenen: Kafka olayları saklamaya devam eder, akış işinin
+  S3'e yazması düşer, depo dönünce checkpoint'ten devam eder. B'nin `stop kafka` deneyiyle birlikte yazılabilir.

@@ -1,0 +1,21 @@
+Kırılma deneyi · toplu iş Delta'ya yazarken S3 durduruldu · 2026-12-10 13:51:58
+Senaryo: kısa kesinti (depo 20 s sonra yeniden başlatıldı)
+Önce:
+   DESCRIBE HISTORY: sürüm 0 WRITE (ilk yükleme: 29 gün) · sürüm 1 WRITE (yeni gün: 2026-12-08)
+   okunan tablo (en son sürüm): 2,992,770 satır · 30 gün
+   klasörde 76 veri dosyası · günlükte kayıtlı (okunan) 30 · günlükte olmayan, yarıda kalan işin yazdığı 46 dosya (53.3 MB)
+S3 durduruldu (iş ilk dosyalarını yazıyordu)
+S3 yeniden başlatıldı: kesinti 22.1 s
+İş bitti: S3 durdurulduktan 61.4 s sonra · çıkış kodu 0 · 'YAZMA BİTTİ': 1
+S3A yeniden deneme ayarları: fs.s3a.attempts.maximum=20 · fs.s3a.retry.limit=7 · fs.s3a.retry.interval=500ms · fs.s3a.connection.establish.timeout=5000 · fs.s3a.connection.timeout=200000
+İşin günlüğünden ilk hata satırları: (yok)
+Sonra (S3 yeniden ayakta):
+   İşin çıktısında hata satırı yok (günlük düzeyi ERROR); kesintinin tek belirtisi süre:
+   bu çalıştırmada yazma 73,7 s sürdü · aynı iş kesintisiz 13,6 s ve 15,9 s (2 ölçüm, Parquet deney klasörüne)
+   → 22 s'lik kesinti işi ~60 s uzattı: yeniden denemeler arasındaki bekleme her denemede uzuyor, kesintiden uzun sürüyor
+Kesmeden sonra · s3a://tablolar/iot
+   DESCRIBE HISTORY: sürüm 0 WRITE (ilk yükleme: 29 gün) · sürüm 1 WRITE (yeni gün: 2026-12-08) · sürüm 2 WRITE (kesme deneyi: baştan yazma)
+   okunan tablo (en son sürüm): 2,992,770 satır · 30 gün
+   klasörde 106 veri dosyası · en son sürümün okuduğu 30 · eski sürümlerin dosyası (zaman yolculuğu için duruyor) 30 · hiçbir sürümde kaydı olmayan, yarıda kalan işlerin yazdığı 46 dosya (53.3 MB)
+   _delta_log: 00000000000000000000.json, 00000000000000000001.json, 00000000000000000002.json
+   → yarıda kalan işin dosyaları klasörde ama günlüğe commit edilmedi; okuyucu onları görmez.
