@@ -1,0 +1,16 @@
+Kırılma deneyi (C) · tepe yük · akış işi: watermark 28 dk · tekrar ayıklama · 1 dk pencere × sensör
+tetikleme 10 s · çıktı modu update · noop sink · Bütün saatler UTC
+Bir batch'in işleme süresi tetikleme aralığını (10 s) aşarsa iş gelen veriye yetişemiyor demektir.
+
+etiket      hedef  gözlenen  ort.giriş  ort.işlenen  süre med  süre max  >10 s  birikme max
+hiz-50         50        47         47          733      0.9s      1.5s   0/19            0
+
+hedef: üreticiye verilen --hiz · gözlenen: işin okuduğu kayıt ÷ geçen süre (olay/s)
+birikme: Kafka'daki son ofset − batch'in okuduğu son ofset (kayıt); büyüyorsa iş geride kalıyor
+
+Durum (state) belleği: koşu boyunca en büyük değer
+  hiz-50    0:stateStoreSave                  1844 satır ·      0.5 MB · 277 B/satır
+  hiz-50    1:dedupe                          8677 satır ·      2.8 MB · 323 B/satır
+
+Makine:
+  Lenovo 83LY (i7-13650HX, 32 GB), Windows 11, Docker Desktop (WSL2) 16,6 GB bellek ve 20 CPU, Spark local[8]

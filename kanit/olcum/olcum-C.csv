@@ -1,1 +1,8 @@
 kim,bilesen,ne,kac_kez,sonuc,birim,makine,tarih,not
+C,Z11,tepe yük hiz-50 · gözlenen giriş hızı,1,47,olay/s,"Lenovo 83LY (i7-13650HX, 32 GB), Windows 11, Docker Desktop (WSL2) 16,6 GB bellek ve 20 CPU, Spark local[8]",2026-12-10,kanit/kirilma-deneyi-tepe.txt
+C,Z11,tepe yük hiz-50 · ortalama processedRowsPerSecond,19,733,satır/s,"Lenovo 83LY (i7-13650HX, 32 GB), Windows 11, Docker Desktop (WSL2) 16,6 GB bellek ve 20 CPU, Spark local[8]",2026-12-10,kanit/kirilma-deneyi-tepe.txt
+C,Z11,tepe yük hiz-50 · batch işleme süresi medyan,19,0.9,s,"Lenovo 83LY (i7-13650HX, 32 GB), Windows 11, Docker Desktop (WSL2) 16,6 GB bellek ve 20 CPU, Spark local[8]",2026-12-10,kanit/kirilma-deneyi-tepe.txt
+C,Z11,tepe yük hiz-50 · batch işleme süresi en büyük,19,1.5,s,"Lenovo 83LY (i7-13650HX, 32 GB), Windows 11, Docker Desktop (WSL2) 16,6 GB bellek ve 20 CPU, Spark local[8]",2026-12-10,kanit/kirilma-deneyi-tepe.txt
+C,Z11,tepe yük hiz-50 · 10 s'yi aşan batch,19,0,batch,"Lenovo 83LY (i7-13650HX, 32 GB), Windows 11, Docker Desktop (WSL2) 16,6 GB bellek ve 20 CPU, Spark local[8]",2026-12-10,kanit/kirilma-deneyi-tepe.txt
+C,Z11,tepe yük hiz-50 · durum 0:stateStoreSave en büyük,1,0.5,MB,"Lenovo 83LY (i7-13650HX, 32 GB), Windows 11, Docker Desktop (WSL2) 16,6 GB bellek ve 20 CPU, Spark local[8]",2026-12-10,kanit/kirilma-deneyi-tepe.txt
+C,Z11,tepe yük hiz-50 · durum 1:dedupe en büyük,1,2.8,MB,"Lenovo 83LY (i7-13650HX, 32 GB), Windows 11, Docker Desktop (WSL2) 16,6 GB bellek ve 20 CPU, Spark local[8]",2026-12-10,kanit/kirilma-deneyi-tepe.txt
