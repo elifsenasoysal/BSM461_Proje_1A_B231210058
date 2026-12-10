@@ -53,7 +53,7 @@ def grafik1():
     ax.set_xlabel("Türkiye saati")
     ax.set_ylabel("Ortalama sıcaklık (°C)")
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
-    ax.set_title("Şekil 1 · Bölgelerin günlük sıcaklık deseni (30 gün, anomaliler hariç)",
+    ax.set_title("Şekil 10.1 · Bölgelerin günlük sıcaklık deseni (30 gün, anomaliler hariç)",
                  loc="left", fontsize=11, color=METIN)
     ax.legend(loc="upper left", ncol=4, fontsize=8, frameon=False, bbox_to_anchor=(0, -0.14))
     fig.tight_layout()
@@ -91,7 +91,7 @@ def grafik2():
     ax.set_ylim(0, 2.9)
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.1f}".replace(".", ",")))
     ax.set_ylabel("Anomali oranı (%) · titreşim ≥ 1,0")
-    ax.set_title("Şekil 2 · Sensör başına anomali oranı, modele göre (30 gün, her nokta bir sensör)",
+    ax.set_title("Şekil 10.2 · Sensör başına anomali oranı, modele göre (30 gün, her nokta bir sensör)",
                  loc="left", fontsize=11, color=METIN)
     ax.legend(loc="upper right", frameon=False, fontsize=8)
     fig.tight_layout()
@@ -122,7 +122,7 @@ def grafik3():
     cb = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02)
     cb.set_label("Anomali sayısı (10 arızalı sensör)", color=IKINCIL)
     cb.outline.set_visible(False)
-    ax.set_title("Şekil 3 · Arızalı sensörlerde anomaliler her gün tek bir saatte toplanıyor",
+    ax.set_title("Şekil 10.3 · Arızalı sensörlerde anomaliler her gün tek bir saatte toplanıyor",
                  loc="left", fontsize=11, color=METIN)
     fig.tight_layout()
     fig.savefig(KOK / "grafik-3-arizali-gun-saat.png", bbox_inches="tight")

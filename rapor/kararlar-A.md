@@ -215,7 +215,7 @@ düzeyine indirdik; model sütunu join'den geliyor ve bu ayrımı gösteriyor.
 - *"TX-200'leri değiştirelim mi?"* Hayır; 22 TX-200'ün 12'si sağlam. Arızalı olan 146–155 numaralı 10 sensör.
   Bunların ardışık numaralı olması aynı partiden ya da aynı kurulumdan geldiklerini düşündürüyor; veride bunu
   kesinleştirecek bilgi yok (kurulum yılları 2018–2025 arasında karışık).
-- *"Arıza saati sabit mi?"* Hayır, her gün başka saatte (Şekil 3). Bu yüzden "her gün saat X'te bakım" gibi bir
+- *"Arıza saati sabit mi?"* Hayır, her gün başka saatte (Şekil 10.3). Bu yüzden "her gün saat X'te bakım" gibi bir
   kural işe yaramaz; arızayı akış hattında anlık yakalamak gerekir (B'nin akış sorusu).
 
 ---
