@@ -1,0 +1,125 @@
+Watermark deneyi · konu sensorler · watermark 28 dk · 1 dk sabit pencere · sensör başına sayım · tetikleme 10 s
+Koşular arasında değişen tek ayar üreticinin geç veri oranıdır; hız, süre ve iş ayarları aynıdır.
+Makine: Acer Extensa 215-54G i5-1135G7 16 GB · Windows 11 · Docker Desktop (WSL2) 8,2 GB 8 CPU · Spark local[*] driver 1g
+Bütün saatler UTC'dir.
+
+── Çıktı modu ve toplam
+  Çıktı modu update: her batch yalnız o batch'te değişen (pencere, sensör) satırlarını, o çiftin o ana
+  kadarki toplam sayımıyla yazar. Çıktıda sayılan olay = her (pencere, sensör) çiftinin SON sayımlarının toplamı.
+  Koşu sonunda watermark'ı geçmemiş (henüz kapanmamış) pencereler de bu toplamdadır; içlerindeki olaylar
+  sayılmıştır, kayıp değildir. Sayıma girmeyen olay = Spark'ın okuduğu kayıt − çıktıda sayılan olay.
+  Spark'ın numRowsDroppedByWatermark sayacı ayrı gösterilir: batch içindeki kısmi toplamadan sonraki satırları
+  sayar (aynı batch, pencere ve sensördeki geç olaylar tek satır olur), bu yüzden ham olay sayısından küçük
+  olabilir (aşağıda "Atılan olaylar").
+  Koşu, iş her Kafka bölümünde koşunun son ofsetine ulaşan batch'i tamamlayınca durdurulmuştur.
+
+── Koşuların ofset aralıkları (bölüm: başlangıç → bitiş, bitiş hariç)
+  %15 geç: 0: 8285 → 18353 · 1: 7159 → 15777 · 2: 9165 → 19921
+  %30 geç: 0: 18353 → 28389 · 1: 15777 → 24282 · 2: 19921 → 30827
+
+── Koşular
+                                                                   %15 geç                   %30 geç
+  Kafka giriş kaydı (ofset aralığı)                                  29442                     29447
+  Spark'ın okuduğu kayıt (numInputRows)                              29442                     29447
+  üreticinin bildirdiği gönderilen                                   29386                     29378
+  tekrar kaydı (aynı gövde, doğrudan sayım)                             56                        69
+  gönderilen + tekrar = Kafka giriş kaydı?                         29442 ✓                   29447 ✓
+  ölçülen geç oranı (Kafka zamanı − olay > 1 s)                     %15,05                    %29,86
+  çıktıda sayılan olay (Σ son sayım)                                 29277                     29099
+    bunun açık pencerelerdeki kısmı                      28530 (4082 çift)         27380 (4800 çift)
+  sayıma girmeyen olay (okunan − çıktı)                                165                       348
+    Kafka giriş kaydına oranı                                        %0,56                     %1,18
+  Spark numRowsDroppedByWatermark                                      165                       346
+  yeniden kurulan atılan olay = sayıma girmeyen?                     165 ✓                     348 ✓
+    (batch, pencere, sensör) grubu = Spark sayacı?                     165 ✓                     346 ✓
+  Spark ilerleme kaydı (tetikleme)                                      62                        98
+  checkpoint batch'i / veri içeren                                 62 / 61                   63 / 61
+  ayıklama watermark'ı 0 olan veri batch'leri            #1, #2: 987 kayıt         #1, #2: 975 kayıt
+    atılmayıp sayılan geç olay (tahmin)                                 10                         8
+  Kafka zamanı → batch commit: medyan                               10,3 s                    10,2 s
+  Kafka zamanı → batch commit: en büyük                             11,9 s                    12,1 s
+  Tetikleme sayısı, üretici bittikten sonra koşunun son ofseti bildirilene kadar geçen beklemeye göre değişir;
+  veri gelmeyen ve watermark'ı değiştirmeyen tetiklemeler checkpoint'e batch yazmaz.
+
+── Spark ilerleme kayıtları
+  %15 geç, %30 geç: SAKLANMADI. Bu koşular, ilerleme kayıtlarının dosyaya yazılması eklenmeden
+    önce yapıldı; Spark olay günlüğü kapalıydı ve kayıtlar yalnız bellekte tutuldu. numInputRows,
+    numRowsDroppedByWatermark, tetikleme sayısı ve son watermark koşu sırasında bu kayıtlardan toplanıp
+    sonuclar.json'a yazılmış değerlerdir.
+  Checkpoint'e dayalı satırlar (batch yerleşimi, atılan olaylar, ilk batch etkisi, Kafka zamanı → batch
+  commit, zaman çizelgesi) şu koşularda koşudan sonra checkpoint ve Kafka kayıtlarından yeniden kuruldu:
+    %15 geç (2026-12-10 16:50 UTC), %30 geç (2026-12-10 16:50 UTC).
+
+── Atılan olaylar: ham sayım ve Spark sayacı
+  Yeniden kurulum: her Kafka kaydı, checkpoint offsets/N dosyalarındaki batch bitiş ofsetlerine göre okunduğu
+  batch'e yerleştirildi. Penceresinin sonu, bir önceki batch'in watermark'ını (offsets/N−1 batchWatermarkMs)
+  geçmemiş olaylar atılmış sayıldı. Bu kural tablodaki iki eşitliği de verir. Ham sayım ile Spark sayacı
+  arasındaki fark, aynı batch'te aynı (pencere, sensör) grubuna düşen atılmış olaylardan gelir:
+  %15 geç: 165 − 165 = 0 (birden çok olay içeren grup yok)
+  %30 geç: 348 − 346 = 2
+    batch 48 · sensor-137 · pencere [15:30, 15:31) · önceki batch'in watermark'ı 15:31:39.608 · 2 olay:
+      bölüm 1 ofset 22504 · olay_zamani 15:30:56.499 · Kafka zamanı 15:59:56.656
+      bölüm 1 ofset 22530 · olay_zamani 15:30:15.133 · Kafka zamanı 15:59:57.660
+    batch 55 · sensor-039 · pencere [15:31, 15:32) · önceki batch'in watermark'ı 15:32:49.796 · 2 olay:
+      bölüm 0 ofset 27386 · olay_zamani 15:31:50.547 · Kafka zamanı 16:01:01.832
+      bölüm 0 ofset 27457 · olay_zamani 15:31:12.382 · Kafka zamanı 16:01:05.840
+
+── Tekrarlar hangi toplamda?
+  Kafka giriş kaydı ve Spark'ın okuduğu kayıt tekrarları içerir; üreticinin bildirdiği gönderilen sayısı içermez
+  (gönderilen + tekrar = Kafka giriş kaydı). İş tekrar ayıklamadığı için çıktıda sayılan olay, zamanında gelen
+  tekrarları içerir; sayıma girmeyen olaylar arasında geç gelen tekrarlar da olabilir. Kayıp yüzdesinin paydası
+  Kafka giriş kaydıdır.
+
+── İlk batch etkisi
+  Spark watermark'ı bir batch bittikten sonra, o ana kadar görülen en büyük olay_zamani − W olarak günceller ve
+  geç olayları bir önceki batch'in watermark'ıyla ayıklar. İlk veri batch'i ile ondan sonraki batch bu yüzden
+  ayıklama watermark'ı 0 iken çalışır; bu batch'lerdeki geç olayların hiçbiri atılmaz. Tahmin: batch'in kendi
+  watermark'ı (o da 0 ise batch'teki en büyük olay_zamani − W) geçerli olsaydı atılacak olay sayısı.
+  %15 geç: batch 1: 497 kayıt, 6 olay · batch 2: 490 kayıt, 4 olay → toplam 10 (yaklaşık ilk 20 s'lik veri)
+  %30 geç: batch 1: 489 kayıt, 6 olay · batch 2: 486 kayıt, 2 olay → toplam 8 (yaklaşık ilk 20 s'lik veri)
+
+── Koşu sonu zaman çizelgesi
+  %15 geç:
+    aralıktaki son Kafka kaydı (CreateTime): 15:51:01.225
+    son veri batch'i #61: tetikleme 15:51:10.006 · commit 15:51:10.908 · watermark 15:22:59.221
+    Son veri batch'inden sonra checkpoint'e batch yazılmadı.
+    koşu sonu ofsetinin işe bildirimi: 15:51:16.685 (ofsetler bildirimden önce alındı)
+    Bildirilen ofset son veri batch'inin bitiş ofsetine eşittir: son veri batch'inin tetiklemesinden
+    koşu sonu ofsetinin alındığı ana kadar konuya kayıt yazılmamıştır.
+  %30 geç:
+    aralıktaki son Kafka kaydı (CreateTime): 16:02:00.952
+    son veri batch'i #61: tetikleme 16:02:10.006 · commit 16:02:10.758 · watermark 15:33:59.951
+    batch #62: tetikleme 16:02:20.006 · veri yok · watermark 15:33:59.951 → 15:34:00.952
+    Son veri batch'inden sonra watermark, veri içermeyen batch'lerde 1 kez ilerledi (son veri
+    batch'inde görülen olayların yansıması); sonra checkpoint'e batch yazılmadı.
+    koşu sonu ofsetinin işe bildirimi: 16:11:19.353 (ofsetler bildirimden önce alındı)
+    Bildirilen ofset son veri batch'inin bitiş ofsetine eşittir: son veri batch'inin tetiklemesinden
+    koşu sonu ofsetinin alındığı ana kadar konuya kayıt yazılmamıştır.
+
+── Sonuç 1: kayıp (kart: kayıp ≤ %1)
+  %15 geç: ölçülen sayıma girmeyen 165 / 29442 kayıt = %0,56 → kart sınırı içinde
+    duyarlılık hesabı: ilk batch'lerde atılabileceği tahmin edilen 10 olay da eklenirse 175 = %0,59
+  %30 geç: ölçülen sayıma girmeyen 348 / 29447 kayıt = %1,18 → kart sınırı AŞILDI
+    duyarlılık hesabı: ilk batch'lerde atılabileceği tahmin edilen 8 olay da eklenirse 356 = %1,21
+  Geç veri oranı %15 geç → %30 geç olunca ölçülen kayıp oranı 2,11 katına çıktı (aynı W = 28 dk).
+
+── Sonuç 2: uyarı gecikmesi (kart: uyarı ≤ 600 s)
+  Ölçülen: Kafka kayıt zaman damgasından (CreateTime) Spark batch commit'ine kadar gözlenen en büyük süre:
+    %15 geç: 11,9 s · batch başına medyan 10,3 s
+      batch 1: en eski Kafka kaydı 15:41:00.188 → commits/1 yazılma 15:41:12.106
+    %30 geç: 12,1 s · batch başına medyan 10,2 s
+      batch 28: en eski Kafka kaydı 15:56:30.099 → commits/28 yazılma 15:56:42.231
+  Kafka zamanı, konunun CreateTime damgasıdır (üretici kaydı gönderirken yazar). Batch commit anı checkpoint
+  commits/N dosyasının yazılma zamanıdır; süre, batch'teki en eski kaydın Kafka zamanından ölçülür. Üretici ve
+  Spark aynı Docker sanal makinesinde, aynı saatle çalışır.
+  %15 geç, %30 geç: bu değer koşudan sonra checkpoint ve Kafka kayıtlarından
+  yeniden kuruldu; commits/N dosyalarının özgün yazılma zamanları kullanıldı.
+  Uyarının üretildiği ya da teslim edildiği an ölçülmedi (bu deneyde uyarı üreten bir çıkış yoktur). Ölçülen
+  süre uyarı yolunun yalnız Spark'ta sayımın güncellendiği adıma kadarki kısmıdır; bu yüzden 600 s uyarı
+  hedefinin sağlandığı bu deneyden kesin olarak söylenemez.
+  update modunun bedeli: bir pencerenin sayımı geç olaylar geldikçe yeniden yazılır; çıktıyı okuyan taraf aynı
+  (pencere, sensör) anahtarını güncelleyebilmelidir.
+  append modunda (hesap, ölçülmedi): pencere ancak sonu watermark'ı geçince, yani pencere sonu + 28 dk sonra
+  yazılır; pencerenin başındaki olay için yalnız bu bekleme ~1740 s'dir ve 600 s hedefini aşar.
+  Geç gelen olayda olayın gerçekleştiği andan ölçülen gecikme, olayın Kafka'ya geç ulaşma süresini de içerir
+  (geç olaylarda p50 ~15 dk, kanit/akis-gecikme-dagilimi.txt); bu kısım akış işinin denetiminde değildir.
