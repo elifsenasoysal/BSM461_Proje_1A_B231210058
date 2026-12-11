@@ -36,7 +36,6 @@ from ortak import MONGO_ADRES
 
 P99_SINIR_MS = 50
 GECMIS_PENCERE = 60                       # 1 dk kaydırmada, pencereler kesintisizse son 1 saat
-CSV_BASLIK = ["kim", "bilesen", "ne", "kac_kez", "sonuc", "birim", "makine", "tarih", "not"]
 
 
 # ── Erişim desenleri ───────────────────────────────────────────────────────
@@ -181,18 +180,19 @@ def pano(vt, a):
           f"eşik aşıldı {sum(1 for d in vt.sensor_durum.find({'son_pencere.esik_asildi': True}, {'_id': 1}))})")
 
 
-ap = argparse.ArgumentParser()
-ap.add_argument("komut", choices=["olc", "pano"])
-ap.add_argument("--mongo", default=MONGO_ADRES)
-ap.add_argument("--veritabani", default="servis")
-ap.add_argument("--tekrar", type=int, default=2000)
-ap.add_argument("--isinma", type=int, default=100)
-ap.add_argument("--tohum", type=int, default=461)
-ap.add_argument("--makine", default="")
-ap.add_argument("--kanit", default="kanit/servis-mongo.txt", help="boş verilirse yazılmaz")
-ap.add_argument("--csv", default="kanit/olcum/olcum-B.csv", help="boş verilirse yazılmaz")
-ap.add_argument("--cikti", default="analiz/sonuc/servis_sensor_durumu.csv")
-a = ap.parse_args()
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("komut", choices=["olc", "pano"])
+    ap.add_argument("--mongo", default=MONGO_ADRES)
+    ap.add_argument("--veritabani", default="servis")
+    ap.add_argument("--tekrar", type=int, default=2000)
+    ap.add_argument("--isinma", type=int, default=100)
+    ap.add_argument("--tohum", type=int, default=461)
+    ap.add_argument("--makine", default="")
+    ap.add_argument("--kanit", default="kanit/servis-mongo.txt", help="boş verilirse yazılmaz")
+    ap.add_argument("--csv", default="kanit/olcum/olcum-B.csv", help="boş verilirse yazılmaz")
+    ap.add_argument("--cikti", default="analiz/sonuc/servis_sensor_durumu.csv")
+    a = ap.parse_args()
 
-vt = MongoClient(a.mongo)[a.veritabani]
-olc(vt, a) if a.komut == "olc" else pano(vt, a)
+    vt = MongoClient(a.mongo)[a.veritabani]
+    olc(vt, a) if a.komut == "olc" else pano(vt, a)

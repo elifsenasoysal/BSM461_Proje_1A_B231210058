@@ -6,7 +6,8 @@
 
 Servis deposu ölçümlerinin ayrıntısı: `kanit/servis-mongo.txt`; özet satırlar `kanit/olcum/olcum-B.csv` (Z6). Kod:
 `is/servis_mongo_yukle.py` (Delta → MongoDB), `is/servis_sorgular.py` (erişim desenleri, gecikme ölçümü, pano
-çıktısı). Ölçümler §8 ile aynı makinede alındı: Acer Extensa 215-54G (i5-1135G7, 16 GB), Windows 11, Docker Desktop
+çıktısı). Pano (Z9): `is/servis_pano.py` → `analiz/servis-pano.html`, kanıt `kanit/servis-pano.txt` ve
+`kanit/servis-pano.png`. Ölçümler §8 ile aynı makinede alındı: Acer Extensa 215-54G (i5-1135G7, 16 GB), Windows 11, Docker Desktop
 (WSL2) 8,2 GB bellek ve 8 CPU; MongoDB 7.0 tek düğüm (`docker compose --profile servis up -d mongo`).
 
 ## 9.1 Erişim desenleri ve depo seçimi (Z6)
@@ -124,3 +125,68 @@ Kitte MongoDB tek düğümdür. **Replica set ve sharding kurulmadı.** Aşağı
   belgeleri hep o sensörün son aralığına yazılır. `sensor_id` kardinalitesi düşüktür (kitte 200). Bu nedenle tek bir
   önekin çok büyümesi ya da yazıların birkaç aralıkta toplanması olasılığı vardır. Bu kurulumda sınanmadı.
 
+## 9.6 Pano (Z9)
+
+Şablon 3'te pano için Kibana, Grafana ya da Python ile güncellenen grafikler kullanılabilir. Python seçildi. Kibana
+yalnız Elasticsearch'teki veriyi gösterir; sonuçları ikinci bir depoya yazmak gerekirdi. Pano verisini zaten
+p99'u ölçülmüş olan servis deposundan (§9.1) alır. `is/servis_pano.py` araçlar kapsayıcısında pymongo ile
+çalışır ve tek sayfalık bir HTML yazar. Grafikler sayfanın içinde SVG olarak üretilir. Bu yüzden yeni bir kütüphane,
+port ya da kapsayıcı gerekmez.
+
+![Şekil 9.1 Servis panosu, servis veritabanının 07:10:14 yüklemesi](../kanit/servis-pano.png)
+
+**Ne gösteriyor?** Kartın iki akış sorusunu, yani hangi sensörün normalin dışına çıktığını ve hangisinin sustuğunu
+gösterir:
+- **Özet:** sensör sayısı, alarmdaki, sessiz ve son tam pencerede eşiği aşmış sensör sayısı.
+- **Alarm tablosu:** B sorgusunun döndürdüğü sensörler ve alarm nedeni (sessiz ya da eşik aşıldı).
+- **İki çubuk grafik:** 200 sensörün son tam penceredeki anomali oranı ve en yeni olaya göre gecikmesi
+  (`geride_sn`). Etiket yalnız alarmdaki ve seçilen sensörlerde vardır.
+- **Pencere geçmişi:** C sorgusuyla alınan, alarmdaki sensörlerin ve son pencere oranı en yüksek üç alarm dışı
+  sensörün oran çizgisi. Ölçüm sayısı 30'un altındaki pencereler içi boş noktayla gösterilir; akış işi bu
+  pencerelerde eşiği değerlendirmez.
+
+Alarm bayrakları (`sessiz`, `son_pencere.esik_asildi`) MongoDB'den okunur, pano bunları yeniden hesaplamaz.
+Grafiklerdeki eşik çizgileri, bayrakları üreten akış işinin kaynağındaki sabitlerden okunur
+(`is/akis_iskelet.py`): oran eşiği %10 (en az 30 ölçümle), sessizlik sınırı 120 s. Bu değerler akış işinde öneri
+olarak tanımlıdır, kart bir değer vermez. Ölçülerek seçilmiş eşikler değildir.
+
+**Verisini nereden alıyor?** Yalnız MongoDB `servis` veritabanından (`sensor_durum`, `anomali_pencere`). Delta,
+S3 ya da Kafka'ya bağlanmaz. Her tur üç okuma yapar: `sensor_durum` tam okuması (200 belge), B sorgusu ve seçilen
+her sensör için C sorgusu.
+
+**Ne sıklıkla güncelleniyor?** İki ayrı adım vardır:
+
+| Adım | Ne değişir | Ne zaman | Panoda görünen |
+|---|---|---|---|
+| Anlık görüntünün güncellenmesi | MongoDB'deki belgeler | Yalnız `is/servis_mongo_yukle.py` elle çalıştırıldığında; iş akışın Delta tablolarının o anki son sürümünü yükler (§9.3) | "Veri yüklemesi": yükleme kimliği, Delta sürümleri, S4 batch |
+| Panonun yeniden sorgulaması | HTML sayfası | `--yenile N` ile N saniyede bir; sayfa tarayıcıda da aynı aralıkla yeniden yüklenir. Seçenek verilmezse tek tur | "Son sorgu": zaman ve bu turdaki MongoDB sorgu süresi |
+
+Yükleme otomatik değildir. MongoDB'ye yeni veri aktarılmadığı sürece pano her turda aynı görüntüyü gösterir, yalnız
+son sorgu zamanı ilerler. Şekil 9.1'deki görüntü 07:10:14 yüklemesidir. Kaynak, §11'deki Kafka durdurma koşusudur
+(§9.3). Pano 08:24:11'de sorgulandı.
+
+**Doğrulama** (`kanit/servis-pano.txt`):
+- **Pano = depo (G16):** Panonun HTML'inden okunan sayılar ve etiketler, `mongosh` ile doğrudan atılan sorgularla
+  aynıdır. Karşılaştırılanlar: 200 sensör, 1 alarm (`sensor-029`, sessiz, 266,6 s geride), 0 eşik aşımı,
+  `sensor-029` satırının bütün alanları, oranı en yüksek üç sensör (%2,9 / %2,8 / %2,6), C grafiğindeki 55 nokta.
+- **Yeni veri yokken:** Aynı süreçte 5 s arayla iki tur atıldı. Son sorgu zamanı değişti. Son sorgu satırı
+  dışındaki sayfanın SHA-256 özeti aynı kaldı.
+- **Yeniden sorgu değişikliği yakalar:** `servis` geçici bir veritabanına kopyalandı. Pano bu kopyaya bağlı tek
+  bir süreçte 20 s arayla üç tur attı. İlk tur 1 alarm gösterdi. Süreç açıkken, alarmda olmayan `sensor-100`'ün
+  `sessiz` alanı elle `true` yapıldı. Sonraki tur 2 alarm gösterdi (`sensor-029`, `sensor-100`), üçüncü tur aynı
+  kaldı. Geçici veritabanı silindi, `servis` değişmedi. Değişiklik elle yazıldığı için yükleme kimliği aynı
+  kaldı. Gerçek hatta bu belgeleri yalnız yükleme işi değiştirir.
+
+Şekil 9.1'deki turda MongoDB okumaları toplam 10,7 ms sürdü (`kanit/olcum/olcum-B.csv`, Z9). Bu, bir pano turunun
+tek ölçümüdür. Diğer turlarda aynı toplam 9,5–25,2 ms arasında ölçüldü. §9.4'teki p99 değerleri ise desen başına
+2.000 çağrının dağılımıdır. İki sayı karşılaştırılmaz.
+
+**Sınırlar:**
+- Veri 6 dakikalık bir deney koşusundan gelir. Sensör başına 10–15 pencere ve tek alarm vardır, eşiği aşan sensör
+  yoktur. Pano kalabalık bir alarm listesiyle denenmedi.
+- Yenileme yoklamayla (polling) çalışır. MongoDB değişince pano kendiliğinden haber almaz, en geç bir yenileme
+  aralığı sonra görür.
+- Yükleme ile silme arasındaki kısa sürede (§9.3) bir tur eski ve yeni belgeleri birlikte görebilir. Panoda iki
+  yükleme kimliği birlikte yazar.
+- Sayfa statik bir dosyadır. Sensör seçimi `--sensor` seçeneğiyle betikte yapılır, sayfada etkileşimli seçim
+  yoktur. Çubuk ve noktalarda yalnız fareyle üzerine gelince açılan açıklama vardır.

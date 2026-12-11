@@ -1,0 +1,111 @@
+SERVİS PANOSU (Python + SVG, MongoDB'den) · eşikler, G16 karşılaştırması ve yenileme
+════════════════════════════════════════════════════════════════════════════════════
+Pano: is/servis_pano.py → analiz/servis-pano.html (ekran görüntüsü kanit/servis-pano.png).
+Veri: yalnız MongoDB servis veritabanı (sensor_durum, anomali_pencere); görüntüyü is/servis_mongo_yukle.py
+yazar (kanit/servis-mongo.txt). Bu kanıttaki bütün turlar 2026-12-11T07:10:14.097253Z yüklemesini okur.
+Depo: MongoDB 7.0 tek düğüm. İstemci: pymongo, araclar kapsayıcısı.
+Makine: Acer Extensa 215-54G i5-1135G7 16 GB · Windows 11 · Docker Desktop (WSL2) 8,2 GB 8 CPU.
+Ekran görüntüsü: Microsoft Edge headless, 1260 px genişlik, ölçek 1,5
+  msedge --headless=new --force-device-scale-factor=1.5 --window-size=1260,1745 --screenshot=kanit/servis-pano.png analiz/servis-pano.html
+
+Adımlar:
+  1) eşikler: pano, eşik çizgilerini akış işinin kaynağındaki sabitlerden okur (alarm bayrakları MongoDB'den)
+  2) rapora giren tur: servis veritabanı, tek tur, süre satırı kanit/olcum/olcum-B.csv'ye
+  3) G16: panonun HTML'inden okunan değerler ↔ mongosh ile doğrudan sorgu (servis)
+  4) yeni veri yokken yeniden sorgu: servis, tek süreç, 2 tur → içerik özeti aynı olmalı
+  5) yeniden sorgunun değişikliği yakalaması: geçici veritabanı, tek süreç, 3 tur; tur 1'den sonra
+     alarmda olmayan bir sensörün sessiz bayrağı elle true yapılır → sonraki turda alarm 1 → 2 olmalı
+İçerik özeti: "son sorgu" zamanı ve sorgu süresi dışındaki sayfanın SHA-256'sının ilk 16 hanesi. --yenile
+ile üretilen sayfa yenileme etiketi taşıdığı için özeti tek turluk sayfanınkinden farklıdır; karşılaştırma
+aynı süreç içindeki turlar arasındadır.
+
+── 1) akış işindeki eşikler (is/akis_iskelet.py) ──
+  is/akis_iskelet.py:43:S3_EN_AZ_OLCUM = 30               # öneri: az ölçümle oranın sıçramasını önler (50 olay/s'de ~150 / sensör / 10 dk)
+  is/akis_iskelet.py:44:S3_ESIK_ORAN = 0.10               # öneri: normal sensör ~%0,3, arızalı saatte ~%50
+  is/akis_iskelet.py:45:S4_SESSIZ_SN = 120                # öneri: üreticide susma süresi 5 dk; 0,25 olay/s'de 2 dk boşluk rastlantı değil
+  Üç değerin yorumunda "öneri" yazar; bu sabitler akış işinin bayrakları (esik_asildi, sessiz) ürettiği
+  değerlerdir. Pano bayrakları yeniden hesaplamaz, çizgiler yalnız gösterimdir.
+
+── 2) rapora giren tur (servis) ──
+  docker compose exec araclar python is/servis_pano.py --csv kanit/olcum/olcum-B.csv --makine "…"
+  akış işindeki eşikler (is/akis_iskelet.py): S3_EN_AZ_OLCUM = 30 · S3_ESIK_ORAN = 0.1 · S4_SESSIZ_SN = 120
+  tur 1 · son sorgu 2026-12-11 08:24:11 UTC · veri yüklemesi 2026-12-11T07:10:14.097253Z · sensör 200 · alarm 1 (sessiz 1, eşik aşıldı 0) ['sensor-029'] · seçilen ['sensor-029', 'sensor-022', 'sensor-122', 'sensor-052'] · MongoDB sorguları 10.7 ms (sensor_durum tam okuma 7.3, B alarm 1.0, C geçmiş × 4 2.5) · içerik özeti 47017fe74fc7819b · analiz/servis-pano.html
+  olcum-B.csv satırı (dosyada tek Z9 satırı):
+    B,Z9,pano turu: tek turdaki MongoDB sorgularının toplam süresi (sensor_durum tam okuma + B + C × 4),1,10.7,ms,"Acer Extensa 215-54G i5-1135G7 16 GB · Windows 11 · Docker Desktop (WSL2) 8,2 GB 8 CPU · MongoDB 7.0 tek düğüm · pymongo araclar kapsayıcısı",2026-12-11,"tek tur, istemci süresi, HTML yazımı hariç · Z6 p99 gecikme ölçümü değildir · sensor_durum tam okuma 7.3 ms · B alarm 1.0 ms · C geçmiş × 4 2.5 ms · veritabanı servis · yükleme 2026-12-11T07:10:14.097253Z · 200 sensör · 55 pencere belgesi"
+  HTML'de gösterilen süre: "bu turdaki MongoDB sorguları 10,7 ms" = CSV 10.7 ms.
+  Bu süre bir pano turundaki MongoDB okumalarının toplamıdır (tek ölçüm). Z6'daki p99 gecikme ölçümü
+  (2.000 çağrı, desen başına) değildir ve onunla karşılaştırılmaz.
+  Tek ölçümdür, gürültülüdür: bu kanıttaki diğer turlarda aynı toplam 9,5–25,2 ms arasında ölçüldü.
+  Tur, panodaki başlık ve etiket yerleşimi düzeltildikten sonra yeniden alındı; önceki denemelerin CSV
+  satırları dosyadan silindi.
+
+── 3) G16: pano ↔ MongoDB (servis) ──
+  pano (analiz/servis-pano.html, HTML'den okunan):
+    son sorgu: 2026-12-11 08:24:11 UTC
+    bu turdaki MongoDB sorguları: 10,7 ms
+    veri yüklemesi: 2026-12-11T07:10:14.097253Z
+    Sensör: 200
+    Alarmda: 1
+    Sessiz: 1
+    Son tam pencerede eşik aşıldı: 0
+    alarm satırı: ▲ sensor-029 | sessiz (geride > 120 s) | 266,6 | 2026-12-11 06:34:58 | 06:29–06:39 | 8 | 0 | %0,0
+    grafik etiketi: sensor-022 · %2,9
+    grafik etiketi: ▲ sensor-029 · %0,0
+    grafik etiketi: sensor-052 · %2,6
+    grafik etiketi: sensor-122 · %2,8
+    grafik etiketi: sensor-022 · 0,0 s
+    grafik etiketi: ▲ sensor-029 · 266,6 s
+    grafik etiketi: sensor-052 · 0,0 s
+    grafik etiketi: sensor-122 · 9,0 s
+    C grafiğindeki nokta sayısı: 55
+
+  mongosh (servis, doğrudan sorgu):
+    yukleme_id: ["2026-12-11T07:10:14.097253Z"]
+    sensor_durum belge: 200
+    alarm (B filtresi): 1 ["sensor-029"]
+    sessiz: 1 · son_pencere.esik_asildi: 0
+    sensor-029: geride_sn 266.6 · son_olay_zamani 2026-12-11T06:34:58.301Z · son_pencere 06:29-06:39 · olcum 8 · anomali 0 · oran 0
+    alarm dışı en yüksek son pencere oranı: sensor-022 2.9% · geride_sn 0.0
+    alarm dışı en yüksek son pencere oranı: sensor-122 2.8% · geride_sn 9.0
+    alarm dışı en yüksek son pencere oranı: sensor-052 2.6% · geride_sn 0.0
+    C sorgusu, 4 sensör toplam pencere: 55
+
+  Karşılaştırma:
+    yükleme kimliği          2026-12-11T07:10:14.097253Z      = 2026-12-11T07:10:14.097253Z
+    sensör                   200                             = 200
+    alarm                    1 (sensor-029)                  = 1 ["sensor-029"]
+    sessiz / eşik aşıldı     1 / 0                           = 1 / 0
+    sensor-029 satırı        266,6 s · 06:34:58 · 06:29–06:39 · 8 · 0 · %0,0
+                                                             = 266.6 · 06:34:58.301Z · 06:29-06:39 · 8 · 0 · 0
+    oranı en yüksek 3        022 %2,9 · 122 %2,8 · 052 %2,6  = aynı sıra ve değerler
+    gecikme etiketleri       022 0,0 s · 122 9,0 s · 052 0,0 s = 0.0 · 9.0 · 0.0
+    C grafiği noktası        55                              = 55
+  Sonuç: panodaki bütün değerler doğrudan sorguyla aynı.
+
+── 4) yeni veri yokken yeniden sorgu (servis, tek süreç, 5 s arayla 2 tur) ──
+  docker compose exec araclar python is/servis_pano.py --yenile 5 --tur 2 --cikti /tmp/pano-kararlilik.html
+  akış işindeki eşikler (is/akis_iskelet.py): S3_EN_AZ_OLCUM = 30 · S3_ESIK_ORAN = 0.1 · S4_SESSIZ_SN = 120
+  tur 1 · son sorgu 2026-12-11 08:24:49 UTC · veri yüklemesi 2026-12-11T07:10:14.097253Z · sensör 200 · alarm 1 (sessiz 1, eşik aşıldı 0) ['sensor-029'] · seçilen ['sensor-029', 'sensor-022', 'sensor-122', 'sensor-052'] · MongoDB sorguları 9.5 ms (sensor_durum tam okuma 6.3, B alarm 1.0, C geçmiş × 4 2.2) · içerik özeti 8267e285df26da65 · /tmp/pano-kararlilik.html
+  tur 2 · son sorgu 2026-12-11 08:24:54 UTC · veri yüklemesi 2026-12-11T07:10:14.097253Z · sensör 200 · alarm 1 (sessiz 1, eşik aşıldı 0) ['sensor-029'] · seçilen ['sensor-029', 'sensor-022', 'sensor-122', 'sensor-052'] · MongoDB sorguları 11.6 ms (sensor_durum tam okuma 5.1, B alarm 1.3, C geçmiş × 4 5.2) · içerik özeti 8267e285df26da65 · /tmp/pano-kararlilik.html
+  Sonuç: son sorgu zamanı değişti (08:24:49 → 08:24:54), içerik özeti aynı (8267e285df26da65).
+
+── 5) yeniden sorgu, değişikliği aynı süreçte yakalar (geçici veritabanı servis_pano_deneme) ──
+  Değişiklik elle yazıldı (yalnız sensor-100.sessiz). Gerçek hatta bu belgeleri yalnız yükleme işi değiştirir;
+  bu adım panonun her turda MongoDB'yi baştan okuduğunu gösterir, yükleme kimliği bu yüzden aynı kalır.
+  docker compose exec araclar python is/servis_pano.py --veritabani servis_pano_deneme --yenile 20 --tur 3       --cikti /tmp/pano-deneme-vt.html
+[08:24:55 UTC] 1) servis → servis_pano_deneme kopyası ($out; yalnız belgeler, indeksler kopyalanmaz)
+   kopya: sensor_durum 200 · anomali_pencere 2993 · alarm 1 · sensor-100 sessiz = false
+[08:24:56 UTC] 2) pano başlatıldı: tek süreç, --veritabani servis_pano_deneme --yenile 20 --tur 3
+[08:24:57 UTC] 3) tur 1 görüldü; süreç açıkken (yerel pid 1699, çalışıyor: evet) geçici veritabanında sensor-100 sessiz=true yapıldı
+   updateOne: eşleşen 1 · değişen 1 · alarm filtresi şimdi 2
+[08:25:37 UTC] 4) süreç bitti (çıkış kodu 0); sürecin bütün çıktısı:
+   akış işindeki eşikler (is/akis_iskelet.py): S3_EN_AZ_OLCUM = 30 · S3_ESIK_ORAN = 0.1 · S4_SESSIZ_SN = 120
+   tur 1 · son sorgu 2026-12-11 08:24:57 UTC · veri yüklemesi 2026-12-11T07:10:14.097253Z · sensör 200 · alarm 1 (sessiz 1, eşik aşıldı 0) ['sensor-029'] · seçilen ['sensor-029', 'sensor-022', 'sensor-122', 'sensor-052'] · MongoDB sorguları 25.2 ms (sensor_durum tam okuma 10.1, B alarm 1.8, C geçmiş × 4 13.3) · içerik özeti 5216221a010169e7 · /tmp/pano-deneme-vt.html
+   tur 2 · son sorgu 2026-12-11 08:25:17 UTC · veri yüklemesi 2026-12-11T07:10:14.097253Z · sensör 200 · alarm 2 (sessiz 2, eşik aşıldı 0) ['sensor-029', 'sensor-100'] · seçilen ['sensor-029', 'sensor-100', 'sensor-022', 'sensor-122', 'sensor-052'] · MongoDB sorguları 21.9 ms (sensor_durum tam okuma 6.6, B alarm 1.6, C geçmiş × 5 13.7) · içerik özeti 7b183c6321c588e5 · /tmp/pano-deneme-vt.html
+   tur 3 · son sorgu 2026-12-11 08:25:37 UTC · veri yüklemesi 2026-12-11T07:10:14.097253Z · sensör 200 · alarm 2 (sessiz 2, eşik aşıldı 0) ['sensor-029', 'sensor-100'] · seçilen ['sensor-029', 'sensor-100', 'sensor-022', 'sensor-122', 'sensor-052'] · MongoDB sorguları 18.4 ms (sensor_durum tam okuma 5.3, B alarm 2.0, C geçmiş × 5 11.0) · içerik özeti 7b183c6321c588e5 · /tmp/pano-deneme-vt.html
+[08:25:37 UTC] 5) geçici veritabanı silindi
+   dropDatabase: {"ok":1,"dropped":"servis_pano_deneme"}
+   veritabanları: admin, config, local, servis
+   servis (dokunulmadı): sensor_durum 200 · anomali_pencere 2993 · alarm 1 · sensor-100 sessiz = false · yukleme_id ["2026-12-11T07:10:14.097253Z"]
+  Sonuç: aynı süreçte tur 1 alarm 1 (sensor-029) → tur 2 alarm 2 (sensor-029, sensor-100); tur 3, tur 2 ile
+  aynı içerik özetini verdi (7b183c6321c588e5). Geçici veritabanı silindi, servis değişmedi.
