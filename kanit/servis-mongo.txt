@@ -1,0 +1,168 @@
+SERVİS DEPOSU (MongoDB) · yükleme, tutarlılık ve sorgu gecikmesi
+════════════════════════════════════════════════════════════════
+Kaynak: akış işinin Delta çıktısı s3a://islenmis/akis-deney/kafka-durdurma (s3_anomali, s4_sessizlik).
+Depo: MongoDB 7.0, tek düğüm (docker compose --profile servis up -d mongo). Kitte replica set ya da sharding
+kurulu değildir; shard anahtarı yalnız öneri olarak rapor/09'dadır.
+Makine: Acer Extensa 215-54G i5-1135G7 16 GB · Windows 11 · Docker Desktop (WSL2) 8,2 GB 8 CPU.
+
+Adımlar:
+  0) servis veritabanı silinir (temiz başlangıç)
+  1) ilk yükleme
+  2) aynı kaynağın ikinci yüklemesi: belge sayısı artmamalı
+  3) eski yükleme testi: iki koleksiyona yukleme_id'si eski olan birer sahte belge eklenir, ardından
+     üçüncü yükleme: sahte belgeler silinmeli, sayılar Delta'daki güncel değerlere dönmeli
+  4) sorgu gecikmesi (A/B/C), 5) pano çıktısı
+Yükleme komutu (her adımda aynı):
+  docker compose exec spark spark-submit --packages <spark-defaults.conf listesi>,org.mongodb.spark:mongo-spark-connector_2.12:10.4.0 \
+      is/servis_mongo_yukle.py --kok s3a://islenmis/akis-deney/kafka-durdurma
+
+── 0) temiz başlangıç ──
+  servis veritabanı silindi; koleksiyonlar: []
+
+── 1) ilk yükleme ──
+SERVİS YÜKLEMESİ · 2026-12-11T07:09:00.659936Z
+kök                s3a://islenmis/akis-deney/kafka-durdurma
+s3_anomali         Delta sürümü 16 · ham satır 30688
+s4_sessizlik       Delta sürümü 16 · ham satır 3400 · son batch_id 17
+referans olay zamanı (son tam pencere sınırı)  2026-12-11 06:39:24.904000
+hedef              mongodb://mongo:27017 · veritabanı servis
+
+  karşılaştırma                                    Delta   MongoDB
+  S3 (sensör, pencere) anahtarı ↔ anomali_pencere      2993      2993   eşit
+  S4 son batch sensörü ↔ sensor_durum                200       200   eşit
+  son_pencere gömülü sensör: 200 / 200
+  eski yüklemeden silinen belge: anomali_pencere 0 · sensor_durum 0
+  indeksler:
+    anomali_pencere: {"v": 2, "key": {"_id": 1}, "name": "_id_"} · {"v": 2, "key": {"sensor_id": 1, "pencere_baslangic": -1}, "name": "sensor_id_1_pencere_baslangic_-1"}
+    sensor_durum: {"v": 2, "key": {"_id": 1}, "name": "_id_"} · {"v": 2, "key": {"sessiz": 1}, "name": "sessiz_1"} · {"v": 2, "key": {"son_pencere.esik_asildi": 1}, "name": "son_pencere.esik_asildi_1"}
+  yükleme süresi (Spark oturumu açıldıktan sonra): 22.4 s
+  anomali_pencere 2993 belge, yukleme_id 1 farklı · sensor_durum 200 belge, yukleme_id 1 farklı
+
+── 2) aynı kaynağın ikinci yüklemesi ──
+SERVİS YÜKLEMESİ · 2026-12-11T07:09:36.642326Z
+kök                s3a://islenmis/akis-deney/kafka-durdurma
+s3_anomali         Delta sürümü 16 · ham satır 30688
+s4_sessizlik       Delta sürümü 16 · ham satır 3400 · son batch_id 17
+referans olay zamanı (son tam pencere sınırı)  2026-12-11 06:39:24.904000
+hedef              mongodb://mongo:27017 · veritabanı servis
+
+  karşılaştırma                                    Delta   MongoDB
+  S3 (sensör, pencere) anahtarı ↔ anomali_pencere      2993      2993   eşit
+  S4 son batch sensörü ↔ sensor_durum                200       200   eşit
+  son_pencere gömülü sensör: 200 / 200
+  eski yüklemeden silinen belge: anomali_pencere 0 · sensor_durum 0
+  indeksler:
+    anomali_pencere: {"v": 2, "key": {"_id": 1}, "name": "_id_"} · {"v": 2, "key": {"sensor_id": 1, "pencere_baslangic": -1}, "name": "sensor_id_1_pencere_baslangic_-1"}
+    sensor_durum: {"v": 2, "key": {"_id": 1}, "name": "_id_"} · {"v": 2, "key": {"sessiz": 1}, "name": "sessiz_1"} · {"v": 2, "key": {"son_pencere.esik_asildi": 1}, "name": "son_pencere.esik_asildi_1"}
+  yükleme süresi (Spark oturumu açıldıktan sonra): 23.3 s
+  anomali_pencere 2993 belge, yukleme_id 1 farklı · sensor_durum 200 belge, yukleme_id 1 farklı
+
+── 3) eski yükleme testi ──
+  sahte belgeler eklendi (yukleme_id = eski-yukleme-testi), yükleme öncesi:
+  anomali_pencere 2994 belge, yukleme_id 2 farklı · sensor_durum 201 belge, yukleme_id 2 farklı
+SERVİS YÜKLEMESİ · 2026-12-11T07:10:14.097253Z
+kök                s3a://islenmis/akis-deney/kafka-durdurma
+s3_anomali         Delta sürümü 16 · ham satır 30688
+s4_sessizlik       Delta sürümü 16 · ham satır 3400 · son batch_id 17
+referans olay zamanı (son tam pencere sınırı)  2026-12-11 06:39:24.904000
+hedef              mongodb://mongo:27017 · veritabanı servis
+
+  karşılaştırma                                    Delta   MongoDB
+  S3 (sensör, pencere) anahtarı ↔ anomali_pencere      2993      2993   eşit
+  S4 son batch sensörü ↔ sensor_durum                200       200   eşit
+  son_pencere gömülü sensör: 200 / 200
+  eski yüklemeden silinen belge: anomali_pencere 1 · sensor_durum 1
+  indeksler:
+    anomali_pencere: {"v": 2, "key": {"_id": 1}, "name": "_id_"} · {"v": 2, "key": {"sensor_id": 1, "pencere_baslangic": -1}, "name": "sensor_id_1_pencere_baslangic_-1"}
+    sensor_durum: {"v": 2, "key": {"_id": 1}, "name": "_id_"} · {"v": 2, "key": {"sessiz": 1}, "name": "sessiz_1"} · {"v": 2, "key": {"son_pencere.esik_asildi": 1}, "name": "son_pencere.esik_asildi_1"}
+  yükleme süresi (Spark oturumu açıldıktan sonra): 22.2 s
+  anomali_pencere 2993 belge, yukleme_id 1 farklı · sensor_durum 200 belge, yukleme_id 1 farklı
+
+── 4) sorgu gecikmesi ──
+  docker compose exec araclar python is/servis_sorgular.py olc --makine "<makine>"
+
+SERVİS SORGU GECİKMESİ · 2026-12-11 07:10:48 UTC
+hedef mongodb://mongo:27017 · veritabanı servis · istemci pymongo, araclar kapsayıcısı · tek istemci, ardışık
+kaynak s3a://islenmis/akis-deney/kafka-durdurma · s3 Delta sürümü 16 · s4 Delta sürümü 16 · s4 batch 17
+belge: anomali_pencere 2993 · sensor_durum 200 · yükleme kimliği: {'anomali_pencere': ['2026-12-11T07:10:14.097253Z'], 'sensor_durum': ['2026-12-11T07:10:14.097253Z']}
+her desen: 100 ısınma + 2000 ölçülen çağrı · sensör seçimi rastgele (tohum 461) · sınır p99 ≤ 50 ms (yalnız bu yerel koşul için)
+
+A  tek sensörün güncel durumu (_id)
+   p50 0.313 ms · p95 0.793 ms · p99 1.211 ms · en büyük 1.908 ms → p99 ≤ 50 ms
+   dönen belge/çağrı: en az 1 · en çok 1 · toplam 2000
+   plan: IDHACK · incelenen anahtar 1 · incelenen belge 1 · dönen 1
+B  alarmdaki sensörler (sessiz ya da eşik aşıldı)
+   p50 0.520 ms · p95 0.822 ms · p99 1.102 ms · en büyük 2.569 ms → p99 ≤ 50 ms
+   dönen belge/çağrı: en az 1 · en çok 1 · toplam 2000
+   plan: SUBPLAN[FETCH[OR[IXSCAN(sessiz_1), IXSCAN(son_pencere.esik_asildi_1)]]] · incelenen anahtar 1 · incelenen belge 1 · dönen 1
+C  bir sensörün son 60 penceresi
+   p50 0.584 ms · p95 0.985 ms · p99 1.289 ms · en büyük 2.005 ms → p99 ≤ 50 ms
+   dönen belge/çağrı: en az 10 · en çok 15 · toplam 29935
+   plan: LIMIT[FETCH[IXSCAN(sensor_id_1_pencere_baslangic_-1)]] · incelenen anahtar 15 · incelenen belge 15 · dönen 15
+
+── 5) pano çıktısı ──
+  docker compose exec araclar python is/servis_sorgular.py pano
+  analiz/sonuc/servis_sensor_durumu.csv: 200 sensör · alarm 1 (sessiz 1, eşik aşıldı 0)
+
+── 6) silme öncesi denetim (geçici veritabanı servis_dogrulama) ──
+  1–5. adımlar, yükleyiciye silme öncesi denetim eklenmeden önce alındı. Okuma, seçim ve yazma kodu
+  aynıdır; eklenen yalnız şudur: yazmadan önce beklenen belge sayısı (S3 anahtar başına son güncelleme,
+  S4 son batch), kaynak boşsa yazmadan durma, iki yazmadan sonra bu yüklemenin belgesini sayma ve uyuşmazlıkta
+  silmeden hata. Denetim servis veritabanına dokunmadan --veritabani servis_dogrulama ile sınandı.
+  Hata durumları depo dışındaki bir test sarmalayıcısıyla üretildi: sarmalayıcı yükleyicinin metnini okur,
+  tek satırı bellekte değiştirip çalıştırır (dosya değişmez):
+    kismi  mongoya_yaz(durumlar, …)  →  mongoya_yaz(durumlar.limit(199), …)   (sensor_durum'a 199 belge)
+    bos    s4_son = …filter(batch_id == son batch)  →  …filter(False)           (S4 son görüntüsü boş)
+  Her adımdan sonra iki veritabanındaki belge sayısı ve yukleme_id dağılımı yazıldı.
+
+── D0) geçici veritabanı temizlenir ──
+  servis_dogrulama: anomali_pencere 0 belge {} · sensor_durum 0 belge {}
+  servis: anomali_pencere 2993 belge {'2026-12-11T07:10:14.097253Z': 2993} · sensor_durum 200 belge {'2026-12-11T07:10:14.097253Z': 200}
+
+── D1) olağan yükleme ──
+  komut: is/servis_mongo_yukle.py
+  çıkış kodu 0
+  SERVİS YÜKLEMESİ · 2026-12-11T07:28:33.635036Z
+    karşılaştırma                                    Delta   MongoDB
+    S3 (sensör, pencere) anahtarı ↔ anomali_pencere      2993      2993   eşit
+    S4 son batch sensörü ↔ sensor_durum                200       200   eşit
+    silme öncesi denetim (bu yüklemenin belgesi = beklenen): anomali_pencere 2993 · sensor_durum 200
+    eski yüklemeden silinen belge: anomali_pencere 0 · sensor_durum 0
+  servis_dogrulama: anomali_pencere 2993 belge {'2026-12-11T07:28:33.635036Z': 2993} · sensor_durum 200 belge {'2026-12-11T07:28:33.635036Z': 200}
+  servis: anomali_pencere 2993 belge {'2026-12-11T07:10:14.097253Z': 2993} · sensor_durum 200 belge {'2026-12-11T07:10:14.097253Z': 200}
+
+── eski yükleme belgesi eklenir (koleksiyon başına 1 sahte belge) ──
+  servis_dogrulama: anomali_pencere 2994 belge {'2026-12-11T07:28:33.635036Z': 2993, 'eski-yukleme-testi': 1} · sensor_durum 201 belge {'2026-12-11T07:28:33.635036Z': 200, 'eski-yukleme-testi': 1}
+  servis: anomali_pencere 2993 belge {'2026-12-11T07:10:14.097253Z': 2993} · sensor_durum 200 belge {'2026-12-11T07:10:14.097253Z': 200}
+
+── D2) kısmi yazma (sensor_durum'a 199 belge yazdırılır) ──
+  komut: /tmp/hata_enjeksiyonu.py kismi
+  çıkış kodu 1
+  yükleme 2026-12-11T07:29:37.724153Z: bu yüklemenin belgesi {'anomali_pencere': 2993, 'sensor_durum': 199} ≠ beklenen {'anomali_pencere': 2993, 'sensor_durum': 200}; eski belgeler silinmedi
+  servis_dogrulama: anomali_pencere 2994 belge {'2026-12-11T07:29:37.724153Z': 2993, 'eski-yukleme-testi': 1} · sensor_durum 201 belge {'2026-12-11T07:28:33.635036Z': 1, '2026-12-11T07:29:37.724153Z': 199, 'eski-yukleme-testi': 1}
+  servis: anomali_pencere 2993 belge {'2026-12-11T07:10:14.097253Z': 2993} · sensor_durum 200 belge {'2026-12-11T07:10:14.097253Z': 200}
+
+── D3) boş kaynak (S4 son görüntüsü boş seçilir) ──
+  ilk deneme yükleyiciye ulaşmadı: spark-submit bağımlılık çözümünde düştü (çıkış kodu 1,
+  "unresolved dependency: org.mongodb#mongodb-driver-sync;[5.1.1,5.1.99)"); test sonucu sayılmadı.
+  Aynı komut D4'ten sonra yeniden çalıştırıldı, aşağıda D3b.
+
+── D4) olağan yükleme ──
+  komut: is/servis_mongo_yukle.py
+  çıkış kodu 0
+  SERVİS YÜKLEMESİ · 2026-12-11T07:30:42.473515Z
+    karşılaştırma                                    Delta   MongoDB
+    S3 (sensör, pencere) anahtarı ↔ anomali_pencere      2993      2993   eşit
+    S4 son batch sensörü ↔ sensor_durum                200       200   eşit
+    silme öncesi denetim (bu yüklemenin belgesi = beklenen): anomali_pencere 2993 · sensor_durum 200
+    eski yüklemeden silinen belge: anomali_pencere 1 · sensor_durum 1
+  servis_dogrulama: anomali_pencere 2993 belge {'2026-12-11T07:30:42.473515Z': 2993} · sensor_durum 200 belge {'2026-12-11T07:30:42.473515Z': 200}
+  servis: anomali_pencere 2993 belge {'2026-12-11T07:10:14.097253Z': 2993} · sensor_durum 200 belge {'2026-12-11T07:10:14.097253Z': 200}
+
+── D3b) boş kaynak, yeniden çalıştırma (D4'ten sonra) ──
+  komut: /tmp/hata_enjeksiyonu.py bos
+  çıkış kodu 1
+  kaynak boş (s3a://islenmis/akis-deney/kafka-durdurma): beklenen belge {'anomali_pencere': 2993, 'sensor_durum': 0}; yazma ve silme yapılmadı
+  servis_dogrulama: anomali_pencere 2993 belge {'2026-12-11T07:30:42.473515Z': 2993} · sensor_durum 200 belge {'2026-12-11T07:30:42.473515Z': 200}
+  servis: anomali_pencere 2993 belge {'2026-12-11T07:10:14.097253Z': 2993} · sensor_durum 200 belge {'2026-12-11T07:10:14.097253Z': 200}
+  servis_dogrulama silindi; kalan veritabanları: ['admin', 'config', 'local', 'servis']
