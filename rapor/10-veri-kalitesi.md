@@ -14,7 +14,7 @@
 - ham veriyi kartın gerektirdiği 30 günden uzun saklamazdık (saklama sınırlaması).
  
 ---
-## A'nın kısmı · kirli veri kararı ve grafikler (taslak, 2026-12-10)
+## Kirli veri ve grafikler
 
 ### Kirli veri: ne yaptık, neden?
 

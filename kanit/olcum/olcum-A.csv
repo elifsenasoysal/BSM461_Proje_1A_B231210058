@@ -60,3 +60,24 @@ A,Z7,"Çıplak Parquet kesme (dosyalar son yerine taşınırken): okunan satır 
 A,Z11,"S3 uzun kesinti (iş Delta'ya yazarken stop s3): işin düşmesine kadar geçen süre",1,307.3,s,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-10,"kanit/kirilma-deneyi-s3-uzun.txt · UnknownHostException · Delta sürüm 1'de kaldı, 2.992.770 satır"
 A,Z11,"S3 kısa kesinti (22,1 s): yazma süresi",1,73.7,s,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-10,"kanit/kirilma-deneyi-s3-kisa.txt · iş toparlandı, sürüm 2 · hata satırı yok"
 A,Z11,"Aynı yazma işi kesintisiz (Parquet deney klasörüne)",2,"13.6 / 15.9",s,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-10,"kıyas için; is/a10_kesme.py --yaz parquet"
+A,Z4,Türkiye gününe göre başka tarih klasörüne düşen satır payı,1,12.5,%,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,"kanit/a8-denetim.txt (DuckDB, ham veri)"
+A,Z5,sensor_id çarpıklığı: en büyük anahtar ÷ ortalama,1,1.04,kat,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/a8-toplu.txt
+A,Z5,Spark UI · Stage 95 (S2 ilk sürümü) shuffle yazma,1,22.6,KiB,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/spark-ui-asamalar.png
+A,Z5,S2 süresi oranı: sort-merge ÷ broadcast,5,2.76,kat,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/a8-performans.txt
+A,Z7,"Delta sürüm 0 (ilk yükleme, 29 gün) satır sayısı",1,2893016,satır,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/a10-delta.txt
+A,Z7,"Delta sürüm 1 (yeni gün, append) eklenen / toplam satır",1,99754 / 2992770,satır,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/a10-delta.txt
+A,Z10,sensor_id eksik ya da boş: ham / tekrar sonrası,1,1229 / 1227,satır,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/kirli-veri.csv · karantina
+A,Z10,bolge eksik ya da boş: ham / tekrar sonrası,1,1192 / 1190,satır,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/kirli-veri.csv · sensör tablosundan düzeltildi
+A,Z10,sicaklik eksik ya da boş: ham / tekrar sonrası,1,1208 / 1206,satır,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/kirli-veri.csv · tutuldu
+A,Z10,nem eksik ya da boş: ham / tekrar sonrası,1,1151 / 1150,satır,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/kirli-veri.csv · tutuldu
+A,Z10,titresim eksik ya da boş: ham / tekrar sonrası,1,1132 / 1129,satır,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/kirli-veri.csv · tutuldu
+A,Z10,tekrar ayıklandıktan sonra satır / temiz / karantina,1,2993997 / 2992770 / 1227,satır,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/kirli-veri.csv
+A,Z10,karantinaya alınan satır payı (1227 ÷ 2993997),1,0.04,%,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/kirli-veri.csv
+A,Z10,"S1: bölge başına gün içi sıcaklık farkı (en yüksek − en düşük saat), 7 bölge",1,7.99–8.01,°C,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,analiz/sonuc/s1_bolge_saat.csv
+A,Z10,"S2: arızalı sensör (anomali oranı > %1,0) sayısı / oran aralığı",1,10 / 2.27–2.519,sensör / %,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/a8-toplu.txt · sensor-146…155
+A,Z10,S2: öteki sensörler sayısı / oran aralığı,1,190 / 0.178–0.433,sensör / %,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/a8-toplu.txt
+A,Z10,"S2: TX-200 anomali oranı, hepsi / arızalılar hariç (22 sensör, 10'u arızalı)",1,1.242 / 0.316,%,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,analiz/sonuc/s2_model_ayrimi.csv
+A,Z10,"S2: arızalı sensörlerin günlük anomalilerinin en yoğun saatteki payı, ortalama / en düşük",30,87.7 / 80.8,%,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/a8-toplu.txt · 30 gün
+A,Z10,S2: en yoğun saatin 30 günde aldığı farklı değer sayısı,1,17,saat,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-09,kanit/a8-toplu.txt
+A,Z11,S3 kısa kesinti: depo kapalı kalma süresi,1,22.1,s,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-10,kanit/kirilma-deneyi-s3-kisa.txt
+A,Z11,S3 kısa kesinti sonrası hiçbir sürümde kaydı olmayan dosya: sayı / boyut,1,46 / 53.3,dosya / MB,"MacBook Air M2 16 GB · Docker 7,75 GB / 8 CPU · Spark local[*]",2026-12-10,kanit/kirilma-deneyi-s3-kisa.txt
