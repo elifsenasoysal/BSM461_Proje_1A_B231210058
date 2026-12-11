@@ -46,39 +46,7 @@ gerekmediği için Elasticsearch seçilmedi.
 
 ## 9.3 Delta'dan MongoDB'ye aktarım ve tutarlılık
 
-`is/servis_mongo_yukle.py` iki Delta tablosunun en son sürümünü sabitleyerek okur (`versionAsOf`):
-- S4'te en büyük `batch_id`'nin satırlarını alır. Complete modda her batch tam görüntüdür.
-- S3'te her (sensör, pencere) için en büyük `batch_id`'li satırı alır. Update modunda aynı pencere sonraki
-  batch'lerde yeniden yazılır, bu satır pencerenin son güncellemesidir.
-
-Yazma, mongo-spark-connector ile `_id` üzerinden upsert'tir. Eski belgeler yalnız bir denetimden sonra silinir:
-1. Yazmadan önce beklenen belge sayıları Delta'dan hesaplanır. Kaynak boşsa hiçbir şey yazılmaz.
-2. İki koleksiyon yazılır.
-3. Her koleksiyonda bu yüklemenin `yukleme_id`'sini taşıyan belgeler sayılır.
-4. Sayılar beklenenle eşitse, bu iki koleksiyonda o yüklemeye ait olmayan belgeler silinir ve indeksler kurulur.
-   Eşit değilse iş eski belgeleri silmeden hata verir.
-
-Temizlik `servis` veritabanındaki bu iki koleksiyonla sınırlıdır. İki koleksiyonun yalnız bu yüklemeye ayrıldığını
-ve aynı anda tek yükleme işinin çalıştığını varsayar: başka bir yazıcının belgesi de "bu yüklemeye ait olmayan"
-sayılırdı. Yazma ile silme atomik değildir. Aradaki kısa sürede okuyucu eski ve yeni belgeleri birlikte görebilir. Kaynak: `s3a://islenmis/akis-deney/kafka-durdurma` (§11'deki Kafka
-durdurma koşusunun çıktısı). Gerçek kök `s3a://islenmis/akis/iot` bu ölçümde boştu.
-
-| Karşılaştırma | Delta | MongoDB |
-|---|---|---|
-| S3: (sensör, pencere) başına son güncelleme ↔ `anomali_pencere` (s3_anomali sürüm 16, 30.688 ham satır) | 2.993 | 2.993 |
-| S4: son batch (17) sensörü ↔ `sensor_durum` (s4_sessizlik sürüm 16, 3.400 ham satır) | 200 | 200 |
-
-2.993 anahtar, aynı koşunun Kafka'dan bağımsız yeniden hesabındaki referans sayısıyla da aynıdır
-(`kanit/kirilma-deneyi-kafka.txt`). Aynı kaynağın ikinci yüklemesinde belge sayısı değişmedi (2.993 / 200). Eski
-yükleme testinde iki koleksiyona eski `yukleme_id`'li birer sahte belge eklendi (2.994 / 201). Sonraki yüklemede ikisi
-de silindi ve sayılar 2.993 / 200'e döndü.
-
-Silme öncesi denetim, `servis` veritabanına dokunmadan geçici bir veritabanında sınandı (`kanit/servis-mongo.txt`
-6. adım). Hata durumları depo dışındaki bir test sarmalayıcısıyla üretildi:
-- **Kısmi yazma:** `sensor_durum`'a 200 yerine 199 belge yazdırıldı. İş hata verdi (2.993 / 199 ≠ 2.993 / 200).
-  Sahte belgeler ve önceki yüklemenin 1 belgesi yerinde kaldı.
-- **Boş kaynak:** S4 son görüntüsü boş seçildi. İş yazmadan durdu, belge sayıları değişmedi.
-- **Ardından olağan yükleme:** sahte belgeler silindi, sayılar 2.993 / 200'e döndü.
+`is/servis_mongo_yukle.py` iki Delta tablosunun sabitlenmiş sürümünü okur: S4'te son batch'in satırlarını, S3'te her (sensör, pencere) için en büyük `batch_id`'li satırı alır. MongoDB'ye `_id` üzerinden upsert eder; aynı yüklemeyi yeniden çalıştırmak aynı sonucu verir. Eski belgeler yalnız yazılan belge sayısı beklenenle eşitse silinir; eşit değilse iş eski belgelere dokunmadan hata verir. Doğrulama: Delta ile MongoDB'de S3 için 2.993, S4 için 200 anahtar, Kafka'dan bağımsız yeniden hesapla da aynı. Kısmi yazma ve boş kaynak durumları ayrıca sınandı. Sınır: yazma ile silme atomik değil; arada okuyucu eski ve yeni belgeleri birlikte görebilir. Adımlar ve sınama sonuçları: **Ek B.3**.
 
 ## 9.4 Sorgu gecikmesi
 
