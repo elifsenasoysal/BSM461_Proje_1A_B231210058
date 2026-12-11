@@ -7,13 +7,22 @@ BSM 461 Büyük Veriye Giriş · Dönem Projesi · 2026-2027 Güz
 | Grup kodu | `B231210058` |
 | Şube | 1A |
 | Şablon | 3 · IoT sensör telemetrisi ve anomali (`--sablon iot`, Kafka konusu `sensorler`) |
-| Üyeler | _(doldurulacak)_ |
+| Üyeler | Elif Sena Soysal (A · depolama ve toplu hat) · İrem Güzel (B · akış ve servis) · Melike Türkdal (C · ölçek, kalite, kırılma, rapor) |
 
 Kitin kendi belgesi: [KIT-README.md](KIT-README.md). İş bölümü ve çalışma düzeni: [rapor/00-is-bolumu.md](rapor/00-is-bolumu.md).
 
 ## Sıfırdan çalıştırma
 
 Gereksinim: Docker Desktop, Docker'a en az 5 GB bellek. Bütün komutlar deponun kök klasöründe çalıştırılır.
+
+> **Windows notu:** Docker Desktop'ta S3 kapsayıcısı `unhealthy` kalabilir ve öteki servisler başlamaz (`dependency failed to start: container bsm461-s3 is unhealthy`). Sebep: sağlık kontrolü `localhost`'a bağlanıyor, kapsayıcı içinde `localhost` IPv6'ya (`::1`) çözülüyor, SeaweedFS ise yalnız IPv4 dinliyor. Çözüm: deponun kökünde `docker-compose.override.yml` oluşturun (Compose bunu kendiliğinden okur):
+>
+> ```yaml
+> services:
+>   s3:
+>     healthcheck:
+>       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status"]
+> ```
 
 ```bash
 # 1) Ortam
@@ -110,6 +119,28 @@ docker compose exec spark spark-submit \
 
 # 14) Pano: MongoDB → analiz/servis-pano.html (--yenile 30 ile 30 s'de bir yeniden sorgular)
 docker compose exec araclar python is/servis_pano.py
+```
+
+### Adım 14 · Tepe yük deneyi (C) → kanit/kirilma-deneyi-tepe.txt
+
+Her yük düzeyi (50, 200, 1000, 3000 olay/s) için iki terminal; Terminal 1'de `HAZIR` görününce Terminal 2'yi başlatın. İş, üretici bitip kuyruk eriyince kendiliğinden durur.
+
+```bash
+# Terminal 1
+docker compose exec spark spark-submit --master local[8] is/kirilma_tepe.py kos --etiket hiz-200 --hiz 200 \
+    --makine "<bilgisayar · Docker belleği ve CPU · Spark local[8]>"
+# Terminal 2
+docker compose exec araclar python araclar/uretici.py --grup B231210058 --sablon iot --hiz 200 --sure 180
+# Özet tablo, kayıtlardan yeniden
+docker compose exec spark python3 is/kirilma_tepe.py rapor
+```
+
+### Ölçümlerin birleştirilmesi → kanit/olcumler.csv
+
+`kanit/olcum/olcum-A.csv`, `olcum-B.csv`, `olcum-C.csv` tek tabloda birleşir:
+
+```bash
+docker compose exec araclar python analiz/olcumler_birlestir.py
 ```
 
 Ham veri depoya konmaz: aynı grup koduyla üretici her seferinde aynı veriyi üretir.
