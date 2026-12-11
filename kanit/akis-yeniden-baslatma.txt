@@ -1,0 +1,71 @@
+Yeniden başlatma deneyi · konu sensorler · kök s3a://islenmis/akis-deney/yeniden-baslatma · geç veri kapalı (--gec-orani 0)
+İş: is/akis_iskelet.py --cikti s3 (watermark 28 dk, 10 dk/1 dk pencere, tetikleme 10 s, foreachBatch → Delta append, txnAppId = tablo yolu, txnVersion = batch_id)
+Makine: Acer Extensa 215-54G i5-1135G7 16 GB · Windows 11 · Docker Desktop (WSL2) 8,2 GB 8 CPU · Spark local[*] driver 1g
+Bütün saatler UTC'dir.
+
+── Kafka ofset aralığı (bitiş hariç): 0:29398,1:25145,2:31911 → 0:34564,1:29311,2:37303
+
+── Zaman çizelgesi ve komutlar
+  05:37:28 başlangıç ofsetleri (kafka-get-offsets.sh): 0:29398,1:25145,2:31911
+  05:37:28 iş başlatıldı: docker compose exec -T spark spark-submit is/akis_iskelet.py --sablon iot --cikti s3 --kok s3a://islenmis/akis-deney/yeniden-baslatma --baslangic 0:29398,1:25145,2:31911
+  05:37:52 iki checkpoint'te offsets/ görüldü: s3:0/-/- s4:0/-/-
+  05:37:52 üretici başlatıldı: docker compose exec -T araclar python araclar/uretici.py --grup B231210058 --sablon iot --hiz 50 --sure 300 --gec-orani 0
+  05:39:53 sürücü süreci (spark konteyneri): 65418 /opt/java/openjdk/bin/java … 0:29398,1:25145,2:31911
+  05:39:55 durdurmadan hemen önce checkpoint: s3:13/12/0:31284,1:26722,2:33833 s4:13/12/0:31238,1:26681,2:33773
+  05:39:55 docker compose exec spark kill -9 65418 (sürücü JVM'i, SparkSubmit akis_iskelet.py)
+  05:39:56 ilk iş komutu çıktı (çıkış kodu 137)
+  05:40:00 durdurmadan sonra checkpoint: s3:13/12/0:31284,1:26722,2:33833 s4:13/12/0:31238,1:26681,2:33773 · Kafka ucu 0:31557,1:26942,2:34116
+  05:40:00 spark konteynerinde akis_iskelet süreci: 0
+  05:40:24 durum okundu: docker compose exec spark spark-submit is/akis_yeniden_baslatma.py durum --kok s3a://islenmis/akis-deney/yeniden-baslatma --etiket durdurma
+  05:40:56 aynı komutla yeniden başlatıldı (durdurmadan 60 s sonra): docker compose exec -T spark spark-submit is/akis_iskelet.py --sablon iot --cikti s3 --kok s3a://islenmis/akis-deney/yeniden-baslatma --baslangic 0:29398,1:25145,2:31911
+  05:42:53 üretici bitti: ✓ toplam 14.698 olay
+  05:43:29 bitiş ofsetleri: 0:34564,1:29311,2:37303 · checkpoint: s3:23/22/0:34564,1:29311,2:37303 s4:23/23/0:34564,1:29311,2:37303
+  05:43:31 iş durduruldu: docker compose exec spark kill 68315
+  05:43:31 ikinci iş komutu çıktı (çıkış kodu 143)
+  durdurma sonrası durum okundu: 05:40:10.053 · deney sonu durum: 05:55:03.759
+
+── s3_anomali
+  Durdurma anında checkpoint: offsets/ 0…13 · commits/ son 12 · commits/ dosyası olmayan batch: [13]
+  Durdurma anında Delta: 12 commit · txn (batch_id) en büyük 12
+  Tamamlanmış son batch 12, bitiş ofseti 0:31284,1:26722,2:33833
+  Batch 13 (durdurmada offsets/ var, commits/ yok):
+    offsets/13 bitiş 0:31461,1:26861,2:34003 · durdurmadan sonra içerik aynı: evet · dosya yeniden yazılmadı: evet
+    commits/13: durdurmada yok → sonra 05:41:32.000 UTC
+    Delta: txn 13 durdurmada yoktu; deney sonunda txn 13 taşıyan commit sayısı 1 (sürüm 12, 05:41:31.985 UTC)
+  Deney sonu: offsets/ batch 0…23 ardışık: evet · commits/ dosyası eksik batch: yok
+  Bölüm ofseti geri giden batch: yok · son batch bitiş 0:34564,1:29311,2:37303 bölüm bölüm deney bitişine eşit: evet
+  Batch'lerin okuduğu kayıt toplamı 14724 · Kafka aralığı 14724
+  Delta commit 22 (sürüm 0…21) · hepsi WRITE/append: evet · her commit tek batch_id taşıyor ve txn = batch_id: evet
+  Birden çok Delta commit'inde görünen batch_id: txn'e göre yok · veri dosyalarına göre yok
+  Delta'ya yazılmayan tamamlanmış batch: [0, 23] · bunlardan kayıt okumuş olan: yok
+
+── s4_sessizlik
+  Durdurma anında checkpoint: offsets/ 0…13 · commits/ son 12 · commits/ dosyası olmayan batch: [13]
+  Durdurma anında Delta: 12 commit · txn (batch_id) en büyük 12
+  Tamamlanmış son batch 12, bitiş ofseti 0:31238,1:26681,2:33773
+  Batch 13 (durdurmada offsets/ var, commits/ yok):
+    offsets/13 bitiş 0:31416,1:26818,2:33946 · durdurmadan sonra içerik aynı: evet · dosya yeniden yazılmadı: evet
+    commits/13: durdurmada yok → sonra 05:41:32.000 UTC
+    Delta: txn 13 durdurmada yoktu; deney sonunda txn 13 taşıyan commit sayısı 1 (sürüm 12, 05:41:31.594 UTC)
+  Deney sonu: offsets/ batch 0…23 ardışık: evet · commits/ dosyası eksik batch: yok
+  Bölüm ofseti geri giden batch: yok · son batch bitiş 0:34564,1:29311,2:37303 bölüm bölüm deney bitişine eşit: evet
+  Batch'lerin okuduğu kayıt toplamı 14724 · Kafka aralığı 14724
+  Delta commit 23 (sürüm 0…22) · hepsi WRITE/append: evet · her commit tek batch_id taşıyor ve txn = batch_id: evet
+  Birden çok Delta commit'inde görünen batch_id: txn'e göre yok · veri dosyalarına göre yok
+  Delta'ya yazılmayan tamamlanmış batch: [0] · bunlardan kayıt okumuş olan: yok
+
+── Kafka aralığından bağımsız yeniden hesap
+  okunan kayıt 14724 · aynı gövdeyle tekrar eden kayıt (doğrudan sayım) 26 · geçerli (sensor_id ve olay_zamani dolu) 14717 · 6 alana göre tekil 14691 (ayıklanan 26)
+  en büyük olay_zamani 2026-12-11 05:42:53.301000 · bundan 28 dk eski tekil olay 0
+  S3 (s3_anomali): 39725 satır, 2959 farklı (pencere, sensör); 36766 satır aynı anahtarın sonraki batch'lerdeki güncellemesi (update modu)
+    aynı (pencere, sensör, batch_id) birden çok satır: 0
+    son değer (anahtar başına en büyük batch_id) ↔ yeniden hesap: referans 2959 anahtar · çıktıda olmayan 0 · referansta olmayan 0 · sayımı farklı 0
+    Σ olay çıktı 146910 / referans 146910 · Σ anomali çıktı 410 / referans 410 · eşik aşan anahtar 0 (kayan pencere: her olay 10 pencerede sayılır)
+  S4 (s4_sessizlik) son batch 23: 200 satır, 200 sensör, sessiz 0 · sensör başına son olay/Kafka zamanı yeniden hesaptan farklı: 0
+
+── Sonuç
+  s3_anomali: batch 13 Delta'ya yazılmadan durduruldu; yeniden başlatmada aynı ofset aralığıyla yeniden çalıştı ve bir kez yazıldı. Delta'nın txn ile tekrarı atlaması bu deneyde sınanmadı (yazılmış bir batch yeniden çalışmadı).
+  s3_anomali: birden çok commit'te görünen batch_id yok · ofset zinciri boşluksuz · kayıt okuyup Delta'ya yazılmayan batch yok
+  s4_sessizlik: batch 13 Delta'ya yazılmadan durduruldu; yeniden başlatmada aynı ofset aralığıyla yeniden çalıştı ve bir kez yazıldı. Delta'nın txn ile tekrarı atlaması bu deneyde sınanmadı (yazılmış bir batch yeniden çalışmadı).
+  s4_sessizlik: birden çok commit'te görünen batch_id yok · ofset zinciri boşluksuz · kayıt okuyup Delta'ya yazılmayan batch yok
+  S3 son değerleri Kafka aralığından yeniden hesapla: eksik 0 · fazla 0 · farklı 0; S4 son batch farkı 0.
