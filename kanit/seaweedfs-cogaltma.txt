@@ -1,0 +1,25 @@
+SeaweedFS çoğaltma düzeni (kitin nesne deposu, bsm461-s3)
+Ölçüm anı: 2026-12-11 04:44:57 UTC
+Makine: Acer Extensa 215-54G i5-1135G7 16 GB · Windows 11 · Docker Desktop (WSL2) 8,2 GB 8 CPU
+SeaweedFS sürümü: 30GB 4.48 530be3e37 (weed version)
+
+── Sorgu komutu (repo kökünde, PowerShell)
+  docker exec bsm461-s3 wget -q -O - http://127.0.0.1:9333/dir/status
+  9333: SeaweedFS ana sunucusunun (master) HTTP kapısı. Adres 127.0.0.1 verildi: kapsayıcıda localhost
+  IPv6'ya (::1) çözülüyor, SeaweedFS yalnız IPv4 dinliyor.
+
+── Ham /dir/status çıktısı
+{"Topology":{"Max":947,"Free":919,"DataCenters":[{"Id":"DefaultDataCenter","Racks":[{"Id":"DefaultRack","DataNodes":[{"Url":"172.18.0.3:8080","PublicUrl":"172.18.0.3:8080","Volumes":28,"EcShards":0,"Max":947,"VolumeIds":" 1-28"}]}]}],"Layouts":[{"replication":"000","ttl":"","writables":[1,2,3,4,5,6,7],"collection":"","diskType":"hdd"},{"replication":"000","ttl":"","writables":[8,9,10,11,12,13,14],"collection":"ham","diskType":"hdd"},{"replication":"000","ttl":"","writables":[20,21,16,19,15,17,18],"collection":"islenmis","diskType":"hdd"},{"replication":"000","ttl":"","writables":[22,23,24,25,26,27,28],"collection":"tablolar","diskType":"hdd"}]},"TopologyId":"35cb03fc-4dae-43ad-829d-0ef1d6bd92e3","Version":"30GB 4.48 530be3e37"}
+
+── Okuma
+  veri merkezi 1 · raf 1 · veri düğümü 1 (172.18.0.3:8080) · birim (volume) 28 · silme kodlaması parçası 0
+  koleksiyon        çoğaltma   asıl kopya   ek replika   yazılabilir birim
+  (varsayılan)      000        1            0            7
+  ham               000        1            0            7
+  islenmis          000        1            0            7
+  tablolar          000        1            0            7
+
+  Çoğaltma kodu xyz: x = başka veri merkezlerindeki, y = aynı veri merkezinde başka raflardaki, z = aynı rafta
+  başka sunuculardaki replika sayısı. Toplam kopya = 1 + x + y + z; 000 = 1 asıl kopya, 0 ek replika.
+  Kaynak: SeaweedFS belgesi, "Replication" (github.com/seaweedfs/seaweedfs/wiki/Replication).
+  docker-compose.yml'deki s3 komutunda -defaultReplication verilmiyor; koleksiyonlar 000 ile oluşmuş.
