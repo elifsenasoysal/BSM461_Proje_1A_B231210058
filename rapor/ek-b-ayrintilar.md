@@ -203,6 +203,8 @@ ve aynı anda tek yükleme işinin çalıştığını varsayar: başka bir yazı
 sayılırdı. Yazma ile silme atomik değildir. Aradaki kısa sürede okuyucu eski ve yeni belgeleri birlikte görebilir. Kaynak: `s3a://islenmis/akis-deney/kafka-durdurma` (§11'deki Kafka
 durdurma koşusunun çıktısı). Gerçek kök `s3a://islenmis/akis/iot` bu ölçümde boştu.
 
+*Tablo B.4 · Delta ile MongoDB yüklemesinin karşılaştırması*
+
 | Karşılaştırma | Delta | MongoDB |
 |---|---|---|
 | S3: (sensör, pencere) başına son güncelleme ↔ `anomali_pencere` (s3_anomali sürüm 16, 30.688 ham satır) | 2.993 | 2.993 |
