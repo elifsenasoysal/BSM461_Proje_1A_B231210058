@@ -1,10 +1,6 @@
 # Mimari · Z0
 
-> Sorumlu: C + hepsi · Önerilen uzunluk: 2 sayfa
-> Girecekler: doldurulmuş omurga şeması (her kutuda ürün + sürüm) + her ok için garanti tablosu (kopya / sıra / bölünme) + kitin tek makine sadeleştirmeleri ve üretimde ne olmalı
-> Her bölüm iki soruyu cevaplar: Ne yaptık? Neden böyle yaptık? Her sayının birimi ve kanit/ içindeki kaynağı yazılır.
-
-> Sorumlu: C + hepsi · **Son hal (Adım 15).** Ayrıntılar: akış Bölüm 8, servis ve pano Bölüm 9, kırılma Bölüm 11.
+> Ayrıntılar: akış Bölüm 8, servis ve pano Bölüm 9, kırılma Bölüm 11.
 > Sürümler: `docker-compose.yml`, `spark-defaults.conf`. Sunum bu şemayla başlar.
 
 ## 3.1 Omurga şeması

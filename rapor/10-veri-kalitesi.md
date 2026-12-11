@@ -1,9 +1,5 @@
 # Veri kalitesi ve bulgular · Z10
 
-> Sorumlu: C (A: kirli veri sayıları + iki grafik) · Önerilen uzunluk: 2 sayfa
-> Girecekler: KVKK notu; kirli veri tablosu (kaç kayıt, hangi kusur, ne yaptık); iki grafik + bulgu cümleleri
-> Her bölüm iki soruyu cevaplar: Ne yaptık? Neden böyle yaptık? Her sayının birimi ve kanit/ içindeki kaynağı yazılır.
-
 ## KVKK notu
  
 **Ne yaptık?** Veri sözlüğündeki her alanı (Ek A) kişiyi tanımlayıp tanımlamadığına göre inceledik. Olaylarda ve sensör tablosunda ad, IP adresi, cihaz sahibi gibi kişiye bağlanabilen bir alan yoktur: ölçümler makinelere aittir, konum yalnız bölge düzeyindedir (7 bölge). Bu yüzden veriyi maskelemeden işledik ve sakladık.
@@ -14,14 +10,14 @@
 - ham veriyi kartın gerektirdiği 30 günden uzun saklamazdık (saklama sınırlaması).
  
 ---
-## Kirli veri ve grafikler
+## A'nın kısmı · kirli veri kararı ve grafikler (taslak, 2026-12-10)
 
 ### Kirli veri: ne yaptık, neden?
 
 Kusurları iki aşamada saydık. "Ham" sütunu üreticinin yazdığı bütün satırlar, tekrarlar dahil. "Tekrar sonrası"
 sütunu birebir tekrarlar atıldıktan sonrası. İki sayı arasındaki fark, kendisi de iki kez yazılmış kirli satırlar.
 
-*Tablo 10.x · Kirli veri ve kararlar (`kanit/kirli-veri.csv`, `kanit/a8-toplu.txt`)*
+*Tablo 10.1 · Kirli veri ve kararlar (`kanit/kirli-veri.csv`, `kanit/a8-toplu.txt`)*
 
 | Kusur | Ham | Tekrar sonrası | Ne yaptık? |
 |---|---|---|---|

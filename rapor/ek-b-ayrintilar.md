@@ -83,8 +83,8 @@ P ≥ ⌈ T<sub>tepe</sub> × s<sub>P</sub> / c ⌉, c = min(c<sub>üretici</sub
 | Kurulum | 3 bölüm, 1 kopya, tek düğüm; üretici `acks=all`, idempotent, lz4, `linger.ms` 20 | `kanit/z0_z11_tek_kafka_dugumu.txt`, `araclar/uretici.py` satır 275–276 |
 | Bölüm dengesi (50 olay/s koşuları, 83.498 kayıt) | paylar %34,00 · %29,08 · %36,92; en dolu ÷ ort. **1,11**; birden çok bölümde görünen anahtar 0 | `kanit/kafka-bolum-dagilimi.txt` |
 | Kafka kayıt zaman damgası → Spark batch commit'i, en büyük (50 olay/s, watermark deneyi) | 11,9 s ve 12,1 s; uyarının teslimi dahil değil | 8.4 |
-| En yüksek denenen yük (C, tepe deneyi, başka makine) | hedef 3.000 → üretici 2.935 olay/s (işin okuma hızı 2.647); birikme 0; batch en büyük 1,3 s | Bölüm 11.4, `kanit/kirilma-deneyi-tepe.txt` |
-| Aynı koşuda bölüm başına ortalama yük (hesap, ölçüm değil) | 2.935 ÷ 3 ≈ 980 olay/s ≈ 0,14 MB/s | |
+| En yüksek denenen yük (C, tepe deneyi, başka makine) | hedef 3.000 → işin okuma hızı 2.647 olay/s; birikme 0; batch en büyük 1,3 s | Bölüm 11.4, `kanit/kirilma-deneyi-tepe.txt` |
+| Aynı koşuda bölüm başına ortalama yük (hesap, ölçüm değil) | 2.647 ÷ 3 ≈ 880 olay/s ≈ 0,13 MB/s | |
 
 Bu değerler bölüm kapasitesi değildir: hiçbir koşuda birikme oluşmadı. Üretici her saniye `--hiz` kadar olay gönderip
 1 s uyuyor (`araclar/uretici.py` satır 285–303); en yüksek koşuda hızı bu döngü belirledi. Konu tek kopya olduğu için

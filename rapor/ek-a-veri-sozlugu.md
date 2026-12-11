@@ -1,6 +1,6 @@
 # Ek A · Veri sözlüğü ve dört kusur
 
-> Sorumlu: C · Adım 3 · Kaynak: Kafka `sensorler` konusundan okunan 20 olay (2026-12-10, `uretici.py --grup B231210058 --sablon iot --hiz 5 --sure 10`), toplu veri ölçümleri (`kanit/`)
+> Kaynak: Kafka `sensorler` konusundan okunan 20 olay (2026-12-10, `uretici.py --grup B231210058 --sablon iot --hiz 5 --sure 10`), toplu veri ölçümleri (`kanit/`)
 
 ## A.1 Olay tablosu (Kafka konusu `sensorler`, toplu: `s3://ham/iot/tarih=…/`)
 
@@ -41,7 +41,7 @@ Model sayıları: `analiz/sonuc/s2_model_ayrimi.csv`.
 | Kusur | Verimizden örnek | Ne kadar? | Nerede ele alındı? |
 |---|---|---|---|
 | **Geç olay** | Aşağıdaki 3 satır | 20 örnek olayın 3'ü (yalnız örnek, oran kanıtı değil). Kart: olayların %15'i, en fazla 30 dk | Akış hattı, watermark (Bölüm 8) |
-| **Kirli kayıt** | `{"olay_zamani": "2026-12-10T11:18:16.532Z", "sensor_id": null, "bolge": "Akdeniz", "sicaklik": 32.55, "nem": 42.4, "titresim": 0.241}` | Toplu veride 5.912 satır, %0,197 (`kanit/a6-olcum.txt`) | Toplu hat temizleme (Bölüm 10, Tablo 10.x) |
+| **Kirli kayıt** | `{"olay_zamani": "2026-12-10T11:18:16.532Z", "sensor_id": null, "bolge": "Akdeniz", "sicaklik": 32.55, "nem": 42.4, "titresim": 0.241}` | Toplu veride 5.912 satır, %0,197 (`kanit/a6-olcum.txt`) | Toplu hat temizleme (Bölüm 10, Tablo 10.1) |
 | **Tekrar eden olay** | `{"olay_zamani": "2026-12-10T13:33:34.166Z", "sensor_id": "sensor-010", "bolge": "İç Anadolu", "sicaklik": 44.12, "nem": 57.1, "titresim": 2.025}` Kafka'da iki kez | Akış örneğinde ~2.990 olayda 6 birebir tekrar (~%0,2). Toplu veride 6.003 (`kanit/kirli-veri.csv`) | Toplu: birebir satır karşılaştırması; akış: aynı tanım (Bölüm 8) |
 | **Çarpık anahtar** | `sensor_id` için en büyük anahtar toplamın %0,52'si (eşit dağılımda %0,50); en büyük ÷ ortalama **1,04** | Bu şablonda `sensor_id`'de sıcak nokta **yok** | Bölümleme (Bölüm 6): öteki aday anahtarlar B tarafından ölçülüyor |
 

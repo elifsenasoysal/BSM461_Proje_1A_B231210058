@@ -1,6 +1,6 @@
 # Ölçek ve eşik kararı · Z1
 
-> Sorumlu: C · Bu dersin birim kuralı: aksi yazılmadıkça onluk birimler (1 GB = 10⁹ bayt, H1 §4).
+> Bu dersin birim kuralı: aksi yazılmadıkça onluk birimler (1 GB = 10⁹ bayt, H1 §4).
 > Her sayının yanında kaynağı yazılıdır. "Hesap" = aşağıdaki formülle türetildi, ölçülmedi.
 
 ## 4.1 Girdiler

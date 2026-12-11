@@ -1,9 +1,5 @@
 # Bu sistem nerede kırılır? · Z11 (notun %20'si)
 
-> Sorumlu: C + hepsi (A: stop s3, B: stop kafka, C: tepe yük) · Önerilen uzunluk: en az 2 sayfa
-> Girecekler: en az üç kırılma noktası (tetikleyen, belirti, ne yaparız); en az biri denenmiş, kanıtı kanit/kirilma-deneyi.*
-> Her bölüm iki soruyu cevaplar: Ne yaptık? Neden böyle yaptık? Her sayının birimi ve kanit/ içindeki kaynağı yazılır.
-
 Sistemimizi bilerek zorladık: bir parçayı durdurduk, işi yarıda kestik, geç veriyi ve yükü artırdık. Her kırılma noktası için üç soruyu cevapladık: ne tetikler, neye bakınca görürüz, ne yaparız. Beş deney gerçekten yapıldı (✅); kalan satırlar ölçüme ya da hesaba dayanan tartışmadır (📝:ölçümle desteklendi, kırılma senaryosu denenmedi). Denenmeyen satırlar açıkça işaretlidir.
 
 ## 11.1 Özet
@@ -65,17 +61,17 @@ Kart, tepe yükü ortalamanın 4 katı olarak veriyor. Akış işinin yük artt�
 
 *Tablo 11.2 · Tepe yük deneyi (`kanit/kirilma-deneyi-tepe.txt`, `kanit/kirilma-tepe/ilerleme-*.json`)*
 
-| Hedef (olay/s) | Üreticinin gönderdiği | Batch süresi medyan / en büyük | 10 s'yi aşan batch | Birikme | Tekrar ayıklama durumu (koşu sonu) | Olay başına |
+| Hedef (olay/s) | İşin okuduğu (olay/s) | Batch süresi medyan / en büyük | 10 s'yi aşan batch | Birikme | Tekrar ayıklama durumu (koşu sonu) | Olay başına |
 |---|---|---|---|---|---|---|
-| 50 | 8.839 olay → 49 olay/s | 0,9 / 1,5 s | 0 / 19 | 0 | 8.677 olay · 2,8 MB | 323 B |
-| 200 (4×) | 35.173 → 195 | 0,9 / 1,5 s | 0 / 19 | 0 | 34.567 · 10,5 MB | 304 B |
-| 1.000 | 176.526 → 981 | 0,9 / 1,3 s | 0 / 19 | 0 | 173.473 · 49,3 MB | 284 B |
-| 3.000 | 528.330 → 2.935 | 0,7 / 1,3 s | 0 / 20 | 0 | 519.045 · 180,7 MB | 348 B |
+| 50 | 47 | 0,9 / 1,5 s | 0 / 19 | 0 | 8.677 olay · 2,8 MB | 323 B |
+| 200 (4×) | 185 | 0,9 / 1,5 s | 0 / 19 | 0 | 34.567 · 10,5 MB | 304 B |
+| 1.000 | 931 | 0,9 / 1,3 s | 0 / 19 | 0 | 173.473 · 49,3 MB | 284 B |
+| 3.000 | 2.647 | 0,7 / 1,3 s | 0 / 20 | 0 | 519.045 · 180,7 MB | 348 B |
 
-1. **Hız işi kırmadı.** Yük 60 katına çıktı, batch süresi hiçbir koşuda 1,5 s'yi aşmadı ve hiç birikme olmadı. Kartın tepe oranında (4×) iş rahat. Batch süresini veri miktarı değil her batch'te tekrarlanan sabit işler (Kafka bağlantısı, checkpoint) belirliyor. Üretici de her düzeyde hedefin %97–98'ine ulaştı; sınır üreticide de çıkmadı.
+1. **Hız işi kırmadı.** Hedef yük 60 katına çıktı, batch süresi hiçbir koşuda 1,5 s'yi aşmadı ve hiç birikme olmadı. Kartın tepe oranında (4×) iş rahat. Batch süresini veri miktarı değil her batch'te tekrarlanan sabit işler (Kafka bağlantısı, checkpoint) belirliyor. İşin okuduğu hız (okunan kayıt ÷ geçen süre) hedefin %88–94'ü oldu; birikme her koşuda 0 kaldığı için iş Kafka'ya gelen olayların hepsini yetiştirdi.
 2. **Büyüyen tek şey durum.** Tekrar ayıklama listesi her koşuda okunan olayların neredeyse tamamını tutuyor, çünkü koşular (3 dk) watermark'tan (28 dk) kısa: hiçbir olay listeden düşmedi. Liste büyüdükçe batch süresi de yavaşça arttı (hiz-200: 13. batch'te 0,4 s → 19. batch'te 0,8 s). Olay başına maliyet dört yük düzeyinde **284–348 B** aralığında kaldı.
 
-**Neye bakınca gördük?** Spark'ın batch başına ilerleme kayıtları: `durationMs.triggerExecution` (işleme süresi), Kafka'daki son ofset − batch'in okuduğu son ofset (birikme), `stateOperators[].numRowsTotal` ve `memoryUsedBytes` (durum). Üreticinin `toplam … olay` satırı.
+**Neye bakınca gördük?** Spark'ın batch başına ilerleme kayıtları: `durationMs.triggerExecution` (işleme süresi), Kafka'daki son ofset − batch'in okuduğu son ofset (birikme), `stateOperators[].numRowsTotal` ve `memoryUsedBytes` (durum).
 
 ### Nerede kırılır? (hesap, denenmedi)
 
