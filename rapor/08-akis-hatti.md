@@ -1,6 +1,6 @@
 # 8. Akış hattı · Z8
 
-> Sorumlu: B · Önerilen uzunluk: 3 sayfa · Ölçümlerin ayrıntısı: `kanit/akis-watermark-deneyi.txt`, `kanit/akis-gecikme-dagilimi.txt`
+> Sorumlu: B · Önerilen uzunluk: 3 sayfa · Ölçümlerin ayrıntısı: `kanit/akis-watermark-deneyi.txt`, `kanit/akis-gecikme-dagilimi.txt`, `kanit/akis-yeniden-baslatma.txt`
 
 Bütün ölçümler tek makinede alındı: Acer Extensa 215-54G (i5-1135G7, 16 GB), Windows 11, Docker Desktop (WSL2)
 8,2 GB bellek ve 8 CPU, Spark `local[*]`, sürücü belleği 1 GB. Veri: grup B231210058, şablon IoT, Kafka konusu
@@ -94,4 +94,81 @@ içerir (30 dk'ya kadar); bu kısım akış işinin denetiminde değil.
 ayıklamadı. Kafka giriş kaydı = gönderilen + tekrar eşitliği iki koşuda da tam tuttu. Üretici bu olayları ikinci,
 ayrı bir gönderimle yazdığı için idempotent üretici onları ayıklamaz.
 
-_(Kartın hızına göre bölüm sayısı, yeniden başlatma deneyi ve teslim garantisi eklendikçe bu bölüm tamamlanacak.)_
+## 8.5 Yeniden başlatma: iş çökünce kaldığı yerden devam ediyor mu?
+
+**Ne yaptık?** Teslim edilen akış işini (`is/akis_iskelet.py`) Delta çıktısıyla çalıştırdık. Akış işi iki sorgudan oluşuyor: S3
+anomali (10 dk kayan pencere, 1 dk kaydırma) ve S4 sessiz sensör. Tetikleme 10 s ve her sorgunun kendi checkpoint'i
+var. Her batch `foreachBatch` içinde Delta tablosuna eklenir (append); yazıma `txnAppId` = tablo yolu ve `txnVersion`
+= batch_id verilir. Üretici 300 s boyunca 50 olay/s hedefiyle çalıştırıldı. Geç veriyi kapattık (`--gec-orani 0`),
+çünkü bu deneyde watermark kaybını değil, yeniden başlatmanın kayıt kaybettirip kaybettirmediğini ve iki kez yazdırıp
+yazdırmadığını ölçüyoruz. Üretici başladıktan yaklaşık 2 dk sonra sürücü JVM'ini `kill -9` ile öldürdük, yani iş temiz
+kapanmadı. 60 s bekleyip işi aynı komutla yeniden başlattık. Komutlar ve saatler kanıt dosyasında.
+
+Spark bir batch'e başlarken o batch'in okuyacağı ofset aralığını checkpoint'te `offsets/N` dosyasına yazar. Batch
+işlenip çıktı yazıldıktan sonra `commits/N` dosyasını yazar. Bu yüzden `offsets/N` dosyası olup `commits/N` dosyası
+olmayan batch yarım kalmış demektir.
+
+*Tablo 8.3 · Durdurma anı ve yeniden başlatma (`kanit/akis-yeniden-baslatma.txt`)*
+
+| | s3_anomali | s4_sessizlik |
+|---|---|---|
+| Durdurmada checkpoint `offsets/` | 0…13 | 0…13 |
+| Durdurmada checkpoint `commits/` (son) | 12 | 12 |
+| Durdurmada Delta'daki en büyük txn (batch_id) | 12 | 12 |
+| `offsets/13` yeniden başlatmadan sonra | içerik aynı, yeniden yazılmadı | içerik aynı, yeniden yazılmadı |
+| `commits/13` | 05:41:32 UTC | 05:41:32 UTC |
+| txn 13'ü taşıyan Delta commit'i (deney sonu) | 1 | 1 |
+| Deney sonu `offsets/` | 0…23, ardışık | 0…23, ardışık |
+| Batch'lerin okuduğu kayıt / Kafka aralığı | 14.724 / 14.724 | 14.724 / 14.724 |
+| Birden çok Delta commit'inde görünen batch_id | 0 | 0 |
+| Kayıt okuyup Delta'ya yazılmayan batch | 0 | 0 |
+
+Delta'ya hiç yazılmayan batch'ler (s3: 0 ve 23, s4: 0) Kafka'dan kayıt okumamıştı; iş boş sonucu yazmaz. Hiçbir
+batch'te bir bölümün ofseti geri gitmedi. Son batch'in bitiş ofseti her bölümde deneyin bitiş ofsetine eşit.
+
+**Sonuçlar doğru mu?** Kafka aralığındaki kayıtları akış işinden bağımsız olarak doğrudan okuyup yeniden hesapladık:
+- Kayıt akışı: 14.724 Kafka kaydından `sensor_id` veya `olay_zamani` geçersiz olan 7 kayıt elendi. Kalan 14.717
+  kayıttan 26 tekrar (aynı gövdeyle gelen kayıt) ayıklanınca 14.691 tekil olay kaldı.
+- En büyük olay zamanından 28 dk daha eski tekil olay yok; bu deneyde watermark hiçbir olayı atmadı.
+- **S3:** `update` modu yüzünden tabloda 39.725 satır var ama farklı (pencere, sensör) anahtarı 2.959. Her anahtar
+  için en büyük batch_id'li satırı aldık. Bu son değerler yeniden hesapla tam uyuşuyor: eksik 0, fazla 0, sayımı
+  farklı 0. Σ olay 146.910 = 14.691 × 10 (kayan pencerede her olay 10 pencerede sayılır); Σ anomali 410 = 410.
+- **S4:** Son batch'te (23) 200 sensörün hepsi var. Sensör başına son olay zamanı ve son Kafka zamanı yeniden hesaptan
+  farklı olan sensör yok.
+
+**Sonuç:** `kill -9` sonrasında iş checkpoint'ten devam etti. Yarım kalan batch 13'ü, `offsets/13`'te kayıtlı aralığın
+aynısıyla yeniden işledi ve Delta'ya bir kez yazdı. Tamamlanan batch'lerin ofset zinciri deney aralığının tamamını
+kapsadı. İki sorgunun son değerleri bağımsız hesapla aynı. Yeniden başlatma komutundan batch 13'ün tamamlanmasına
+(`commits/13`) kadar yaklaşık 36 s geçti (spark-submit açılışı dahil).
+
+## 8.6 Teslim garantisi: neyi doğruladık, neyi doğrulamadık?
+
+**Bu deneyde doğrulanan:**
+- **Kaynak (Kafka → Spark):** Ofsetler checkpoint'te tutuluyor. İş yeniden başlayınca tamamlanmış son batch'ten (12)
+  sonra devam etti. Tamamlanan batch'lerin ofset zinciri deney aralığının tamamını kapsadı. Yarım kalan batch 13 aynı
+  ofset aralığıyla yeniden işlendi ve Delta'ya bir kez yazıldı.
+- **Yazım (Spark → Delta):** Durdurma anında yarım batch Delta'ya henüz yazılmamıştı. Deney sonunda hiçbir batch_id
+  birden çok commit'te yok.
+- **Durum:** S3'ün pencere durumu checkpoint'ten geri yüklendi; son değerler bağımsız hesapla aynı.
+
+**Bu deneyde sınanmayan:** Delta'ya önceden yazılmış bir batch'in ikinci yazımının engellenmesi bu koşuda sınanmadı.
+Bu durum, bir batch Delta'ya yazıldıktan sonra ama `commits/N` yazılmadan önce gelen bir çökmede ortaya çıkar: batch
+yeniden çalışır ve aynı sonuç Delta'ya ikinci kez gelir. `txnAppId`/`txnVersion` seçeneklerini bu durumda Delta'nın
+ikinci yazmayı atlaması için verdik (Delta Lake belgelerinde `foreachBatch` için önerilen idempotent yazma yöntemi).
+Ama deneydeki çökme bu ana denk gelmedi. Batch 13'ün bir kez yazılması bu mekanizmayı kanıtlamaz: batch daha önce
+yazılmamıştı, txn seçenekleri olmasa da sonuç aynı olurdu.
+
+**İddiamız:** Bu deney koşullarında, yani tek makinede, tek bir sürücü çökmesinde ve batch Delta'ya yazılmadan önceki
+bir anda, kayıt kaybı ve çift yazım görmedik. Uçtan uca "tam bir kez" teslim garantisi iddia etmiyoruz; yazılmış bir
+batch'in yeniden çalıştığı durum sınanana kadar bu açık kalıyor. Kafka düğümünün durması da bu deneyin kapsamında
+değil (Bölüm 11).
+
+**Garantinin dışında kalanlar:**
+- **Üretici tekrarları:** Aralıktaki 26 tekrar, üreticinin ayrı gönderimleri olduğu için Kafka'da ayrı kayıtlar.
+  Bunları ne checkpoint ne txn yakalar. S3 bunları 6 alanla ayıklıyor ve çıktı tekil sayıyla uyuştu. S4 sensör başına
+  en büyük zamanı aldığı için tekrarlardan etkilenmiyor.
+- **Okuyucu tarafı:** S3 tablosunda aynı anahtar birden çok batch'te güncellenmiş satır olarak duruyor (39.725 satır /
+  2.959 anahtar). Tabloyu okuyan servis, anahtar başına en büyük batch_id'li satırı almalı ya da anahtara göre
+  güncellemeli (8.4, Bölüm 9).
+
+_(Kartın hızına göre bölüm sayısı eklendikçe bu bölüm tamamlanacak.)_
