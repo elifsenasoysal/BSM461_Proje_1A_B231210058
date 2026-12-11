@@ -122,7 +122,7 @@ ayıklama watermark ile sınırlı `dropDuplicates` olacak (bellek hesabı Böl�
 | Delta tablosu | Nesne deposundaki 1 kopya | `kanit/seaweedfs-cogaltma.txt` (`tablolar`) | Deponun kopya sayısı | Delta kendi kopyasını tutmaz. Zaman yolculuğundaki eski sürümler veri geçmişidir, kopya değil |
 | Akış checkpoint'i | 1 kopya (`s3a://islenmis/_checkpoint/`) | `is/akis_iskelet.py`; `islenmis` satırı | Çoğaltmalı nesne deposu | İş düşerse checkpoint ve Kafka'dan devam eder; checkpoint kaybolursa nereden devam edeceğini bilemez |
 | Spark yürütücüleri | Veri kopyası tutmaz (`local[*]`) | `spark-defaults.conf` | En az 2 yürütücü | Kaybolan görev girdisinden yeniden hesaplanır; girdi Kafka'da ve nesne deposunda kalıcı |
-| Servis deposu | _(Bölüm 9'daki seçimle tamamlanacak)_ | | | |
+| Servis deposu (MongoDB 7.0) | 1 kopya, tek düğüm | `docker-compose.yml`, `kanit/servis-mongo.txt`, Bölüm 9 | Ekip kararı | Tek düğüme erişim kesilirse servis sorguları ve yeni sonuçların yüklenmesi durur |
 
 SeaweedFS çoğaltma kodu `xyz`: x başka veri merkezlerindeki, y aynı veri merkezinde başka raflardaki, z aynı rafta
 başka sunuculardaki ek replika sayısı; toplam kopya 1 + x + y + z (SeaweedFS belgesi, "Replication").
@@ -164,7 +164,8 @@ Kafka 4.0.0 belgesinden alındı (`/opt/kafka/site-docs`). Kitteki değerler `ka
   (W = N, R = 1). Kitte tek düğüm ve `000` olduğundan bu koşul oluşmaz; tek bir kopya vardır. Kitte ölçülen yalnız
   düğümün durdurulması: toplu işin Delta'ya yazması kısa kesintide uzadı, uzun kesintide ~5 dk sonra düştü
   (Bölüm 11, `kanit/kirilma-deneyi-s3-*.txt`).
-- Servis deposu Bölüm 9'daki seçimle eklenecek.
+- **MongoDB, kit ayarlarıyla:** Tek düğüme erişim kesilirse servis sorguları ve yeni sonuçların yüklenmesi durur.
+  Yükleme ve sorgu ölçümleri Bölüm 9'da.
 
 **Bölünme yokken: dayanıklılık ve onay gecikmesi.** Önerilen Kafka tasarımında üretici `acks=all` ile yazıyor. Bu,
 onay gecikmesi pahasına dayanıklılığı seçmek demek: lider, kaydı o an ISR'de olan bütün kopyalar alana kadar
