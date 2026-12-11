@@ -90,6 +90,4 @@ Aynı deneyde batch işleme süresi hiçbir yük düzeyinde 1,5 s'yi aşmadı (t
 
 ## 4.7 Neyi seçmedik?
 
-- **Her şeyi tek makinede tutmak:** Parquet tek makineye sığsa da ham JSON (5,6 TB) ve hata toleransı bunu engeller.
-- **Kapasiteyi ortalamaya göre kurmak:** tepe saatinde uyarı süresi kaçar (§4.3).
-- **Saklamayı Parquet'e çevirip ham JSON'u hiç tutmamak:** 5,6 TB → 450 GB olurdu, ama ham veri "baştan hesapla" imkânı verir (H1: soğuk yolda ham veri durur). Kart ham verinin 30 gün saklanmasını istiyor.
+Her şeyi tek makinede tutmayı (ham JSON 5,6 TB ve hata toleransı engeller), kapasiteyi ortalamaya göre kurmayı (tepede uyarı süresi kaçar, §4.3) ve ham JSON'u hiç saklamamayı (5,6 TB → 450 GB olurdu, ama ham veri "baştan hesapla" imkânı verir ve kart 30 gün saklamayı istiyor) seçmedik.
