@@ -5,6 +5,8 @@
 
 ## 4.1 Girdiler
 
+*Tablo 4.1 · Hesabın girdileri*
+
 | Büyüklük | Değer | Kaynak |
 |---|---|---|
 | Ortalama hız | 15.000 olay/s | senaryo kartı (`kanit/senaryo.txt`) |
@@ -18,6 +20,8 @@ Not: Ölçüm dosyasında boyutlar "MB" diye yazılmış ama betik 1024 × 1024 
 ## 4.2 Zarf arkası hesap
 
 Formül (yönerge Adım 4): **olay/s × bayt × 86.400 × saklama günü**
+
+*Tablo 4.2 · Hacim hesabı*
 
 | | Hesap | Sonuç |
 |---|---|---|
@@ -41,6 +45,8 @@ Disk dolması günlük toplam hacme bağlıdır; tepe saatleri günlük toplamı
 
 ## 4.4 Tek makine mi, dağıtık mı? (H1 §7 eşik tablosu)
 
+*Tablo 4.3 · H1 eşik tablosuna göre karar*
+
 | Veri | Boyut | H1 tablosunda | Karar |
 |---|---|---|---|
 | 30 günlük ham JSON | ~5,6 TB | "> birkaç TB" | Tek makinenin diskine sığması zor; **nesne deposu** (dağıtık depolama) |
@@ -61,6 +67,8 @@ Kayıp sınırı (%1) için watermark 28 dk (Bölüm 8.2). Tekrar ayıklama (`dr
 
 **Hesap (gerçek ölçek):**
 
+*Tablo 4.4 · Tekrar ayıklama durumunun gerçek ölçekteki boyutu (hesap)*
+
 | | 28 dk'daki olay | Durum belleği (284–348 B/olay) |
 |---|---|---|
 | Ortalama (15.000 olay/s) | 15.000 × 60 × 28 ≈ 25 milyon | **~7–9 GB** |
@@ -69,6 +77,8 @@ Kayıp sınırı (%1) için watermark 28 dk (Bölüm 8.2). Tekrar ayıklama (`dr
 Aynı deneyde batch işleme süresi hiçbir yük düzeyinde 1,5 s'yi aşmadı (tetikleme aralığı 10 s); işlemci ve aktarım bu ölçekte sorun değil. Kitteki Spark sürücüsünün belleği 1 GB (`spark-defaults.conf`); tek makinede ~3 milyon olaylık durum bu sınıra ulaşır. Gerçek ölçekte ilk tıkanacak yer **bellek** (H1'in 1. darboğazı).
 
 ## 4.6 Veri 10 ve 100 katına çıksaydı
+
+*Tablo 4.5 · Veri 10 ve 100 katına çıksaydı*
 
 | | 1× (kart) | 10× | 100× |
 |---|---|---|---|
