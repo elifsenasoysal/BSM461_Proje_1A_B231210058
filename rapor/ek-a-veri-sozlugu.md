@@ -47,6 +47,8 @@ Model sayıları: `analiz/sonuc/s2_model_ayrimi.csv`.
 
 **Geç olay örnekleri.** Üretici bu olayları 2026-12-10 UTC 11:18:16 – 11:18:26 arasında gönderdi; aşağıdaki üç olayın `olay_zamani` değeri bu aralıktan dakikalarca öncedir:
 
+*Tablo A.4 · Geç olay örnekleri*
+
 | Okuma sırası | `olay_zamani` (UTC) | Yaklaşık gecikme |
 |---|---|---|
 | 5 | `11:08:32.620` | ~10 dk |
