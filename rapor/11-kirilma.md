@@ -4,7 +4,7 @@
 > Girecekler: en az üç kırılma noktası (tetikleyen, belirti, ne yaparız); en az biri denenmiş, kanıtı kanit/kirilma-deneyi.*
 > Her bölüm iki soruyu cevaplar: Ne yaptık? Neden böyle yaptık? Her sayının birimi ve kanit/ içindeki kaynağı yazılır.
 
-Sistemimizi bilerek zorladık: bir parçayı durdurduk, işi yarıda kestik, geç veriyi ve yükü artırdık. Her kırılma noktası için üç soruyu cevapladık: ne tetikler, neye bakınca görürüz, ne yaparız. Dört deney gerçekten yapıldı (✅); kalan satırlar ölçüme ya da hesaba dayanan tartışmadır (📝). Denenmeyen satırlar açıkça işaretlidir.
+Sistemimizi bilerek zorladık: bir parçayı durdurduk, işi yarıda kestik, geç veriyi ve yükü artırdık. Her kırılma noktası için üç soruyu cevapladık: ne tetikler, neye bakınca görürüz, ne yaparız. Beş deney gerçekten yapıldı (✅); kalan satırlar ölçüme ya da hesaba dayanan tartışmadır (📝:ölçümle desteklendi, kırılma senaryosu denenmedi). Denenmeyen satırlar açıkça işaretlidir.
 
 ## 11.1 Özet
 
@@ -16,7 +16,7 @@ Sistemimizi bilerek zorladık: bir parçayı durdurduk, işi yarıda kestik, ge�
 | 2 | Nesne deposunda atomik yeniden adlandırma yok | Çıplak Parquet yazması yarıda kesilir | Klasör okunamaz ya da **hatasız eksik** okunur (2.992.770 yerine 1.995.099 satır) | Delta tablosu (aynı kesmede bozulmadı) | ✅ A · `kanit/a10-kesme-*.txt` |
 | 3 | Watermark geç veriye yetmiyor | Geç veri oranı %15'ten %30'a çıkar | Sayıma girmeyen olay %0,56 → **%1,18**: kartın %1 sınırı aşılır. Spark sayacı `numRowsDroppedByWatermark` | Watermark'ı uzatmak (bellek bedeli) ya da çok geç gelenleri toplu hatta düzeltmek | ✅ B · `kanit/akis-watermark-deneyi.txt` |
 | 4 | Akış işinin durum belleği | Yük ve süre: tekrar listesi 28 dk boyunca büyür | Kısa koşularda batch süresi < 1,5 s (kırılma **yok**); durum olay başına 284–348 B büyür. Gerçek ölçekte tepe ~29–35 GB (hesap) | Durumu diskte tutmak (RocksDB), işi birden çok yürütücüye bölmek, watermark'ı kısaltıp düzeltmeyi topluya bırakmak | ✅ C (hız) + 📝 (bellek hesabı) · `kanit/kirilma-deneyi-tepe.txt` |
-| 5 | Tek Kafka düğümü, çoğaltma 1 | Düğüm ya da diski ölür | Üretici zaman aşımı, akış işi durur; tek kopya olduğu için diskteki olaylar kaybolur. `--describe`: `ReplicationFactor: 1`, `Isr: 1` | 3 düğüm, `replication.factor=3`, `min.insync.replicas=2` | 📝 · `kanit/z0_z11_tek_kafka_dugumu.txt` |
+| 5 | Tek Kafka düğümü, çoğaltma 1 | Akış çalışırken Kafka durur (106 s) | Akış işi ~60 s sonra `TimeoutException` ile **düşer** ve kendiliğinden dönmez. Üretici olayları tamponda tutar (5.168), sonra hepsini teslim eder: kayıp 0. Uyarılar ~150 s gecikir. Disk kaybı denenmedi: tek kopya (`ReplicationFactor: 1`) | 3 düğüm, `replication.factor=3`, `min.insync.replicas=2`; akış işi için otomatik yeniden başlatma ve iş durumu alarmı | ✅ B · `kanit/kirilma-deneyi-kafka.txt`, `kanit/z0_z11_tek_kafka_dugumu.txt` |
 | 6 | Olay kimliği yok; tekrarlar | Üretici aynı olayı ikinci kez gönderir; gerçekte yeniden gönderim bayt bayt aynı gelmeyebilir | Akış sorgusunda tekrarlar sayıma girdi (56 ve 69 kayıt). Toplu hatta ayıklanmasa 20 fazla anomali | Her olaya benzersiz kimlik; toplu ve akışta aynı ayıklama tanımı | 📝 A, B · `kanit/a8-denetim.txt`, `kanit/akis-watermark-deneyi.txt`, `kanit/bolum-dengesi.txt` |
 | 7 | Yarım işlerin dosyaları birikir | Her düşen ya da kesilen yazma | Tablo klasörü büyür, okunan veri değişmez (46 yetim dosya, 53,3 MB) | Düzenli `VACUUM` | 📝 A |
 
@@ -104,6 +104,29 @@ Yani hiz-3000 koşusu 28 dakika sürseydi kitteki iş büyük olasılıkla belle
 
 **Sınırlar.** Tek makinede ölçüldü. `memoryUsedBytes`, durumun bellekte tutulan eski sürümlerini de içerir; olay başına değer yaklaşıktır. Çıktı yazılmadı (`noop`); gerçek hatta servis deposuna yazma ek yüktür.
 
-## 11.5 Tek Kafka düğümü (denenmedi)
+## 11.5 Tek Kafka düğümü (B)
 
-Kitte Kafka tek düğüm; `sensorler` konusunun 3 bölümünün her biri tek kopya (`ReplicationFactor: 1`, `Isr: 1`; `kanit/z0_z11_tek_kafka_dugumu.txt`). Düğüm durursa üretici yeniden dener, sonra zaman aşımıyla mesajları kaybeder; akış işi yeni veri alamaz. Düğümün diski kaybolursa henüz işlenmemiş olaylar da gider. Üretimde 3 düğüm ve `min.insync.replicas=2` ile `acks=all` bir düğüm kaybında yazmanın sürmesini sağlar (Bölüm 3, Tablo 3.3).
+**Ne yaptık?** Akış işi (`is/akis_iskelet.py`, S3 ve S4, Delta çıktısı) ve üretici (50 olay/s, 300 s, geç veri kapalı) çalışırken `docker compose stop kafka` ile Kafka durduruldu, ~93 s sonra yeniden başlatıldı. Üreticiye kit ayarları değiştirilmeden bir teslim sayacı eklendi (`is/kirilma_kafka.py`). Makine: B'nin Acer Extensa'sı (Bölüm 8).
+
+**Ne gördük?** (`kanit/kirilma-deneyi-kafka.txt`)
+
+*Tablo 11.3 · Kafka durdurma deneyi*
+
+| Ölçüm | Sonuç |
+|---|---|
+| Kafka kesintisi (kapsayıcı durdu → istemci yeniden erişti) | 106,1 s |
+| Akış işi | Kafka durduktan ~65 s sonra `TimeoutException` (60 s) ile **düştü**; kendiliğinden dönmedi, aynı checkpoint ile **elle** yeniden başlatıldı |
+| Üretici | Kesintide 5.168 olayı tamponda tuttu (kuyruk en çok 5.608); 14.685 olayın tamamı teslim edildi, teslim hatası 0. En uzun teslim süresi 115,2 s |
+| Sonuç doğruluğu | Ofset zinciri boşluksuz; okunan 14.685 / Kafka aralığı 14.685. S3 ve S4 çıktıları Kafka'dan bağımsız yeniden hesapla birebir aynı (eksik 0, fazla 0) |
+| Uyarı gecikmesi | S3 akış kesintisi 149 s, S4 151 s |
+
+**Neye bakınca gördük?** Akış işinin çıkış kodu (1) ve `TimeoutException`; üreticinin broker hata bildirimleri (`_ALL_BROKERS_DOWN`, `_TRANSPORT`) ve teslim boşluğu; checkpoint'teki `offsets/` ve `commits/` dosyaları.
+
+**Neden veri kaybolmadı?** Kesinti (~115 s), üreticinin bir mesajı tamponda tutup yeniden denediği süreden kısaydı ve Kafka'nın diski korundu (`stop`/`start`). Kesinti bu süreyi aşsaydı ya da düğümün diski kaybolsaydı tek kopya olduğu için olaylar kaybolurdu; bunu denemedik.
+
+**Gerçek bir sistemde ne yapardık?**
+1. Kafka'yı 3 düğümle, `replication.factor=3` ve `min.insync.replicas=2` ile kurardık: bir düğüm ölünce lider başka düğüme geçer, `acks=all` ile yazma sürer (Bölüm 3, Tablo 3.3).
+2. Akış işini kendiliğinden yeniden başlatan bir yönetici (kapsayıcı yeniden başlatma politikası ya da küme yöneticisi) kullanırdık; checkpoint sayesinde iş kaldığı yerden devam eder (denendi).
+3. İşin durduğunu ve Kafka'daki birikmenin büyüdüğünü izleyip uyarırdık: bu deneyde uyarılar ~150 s gecikti, kartın 600 s sınırı daha uzun bir kesintide aşılırdı.
+
+**Sınırlar.** Yeniden başlatma elle yapıldı; otomatik yeniden başlatma ve 3 düğümlü Kafka ölçülmedi, yalnız öneridir.
