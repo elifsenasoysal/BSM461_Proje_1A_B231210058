@@ -1,0 +1,151 @@
+Kırılma deneyi · akış hattı çalışırken Kafka durduruldu (docker compose stop kafka, ~90 s) · konu sensorler · kök s3a://islenmis/akis-deney/kafka-durdurma
+İş: is/akis_iskelet.py --cikti s3 (watermark 28 dk, tetikleme 10 s, foreachBatch → Delta append, txnAppId = tablo yolu, txnVersion = batch_id)
+Üretici: araclar/uretici.py --grup B231210058 --sablon iot --hiz 50 --sure 300 --gec-orani 0 · kit kodu değiştirilmeden, is/kirilma_kafka.py uretici ile teslim sayacı eklenerek (acks=all, idempotent açık, kit ayarları)
+Kafka: tek düğüm (KRaft), sensorler 3 bölüm, çoğaltma 1. Veri kafka-veri biriminde; stop/start diski korur.
+Makine: Acer Extensa 215-54G i5-1135G7 16 GB · Windows 11 · Docker Desktop (WSL2) 8,2 GB 8 CPU · Spark local[*] driver 1g
+Bütün saatler UTC'dir.
+
+── Zaman çizelgesi (komutlar ve gözlenen anlar)
+  06:34:03.084  [saat_farki] ana makine → kapsayıcı saati farkı 120 ms; komut anları bu farkla düzeltildi
+  06:34:05.143  [ofset_B] 0:34564,1:29311,2:37303
+  06:34:05.223  [is_basladi] akış işi başlatıldı: docker compose exec -T spark spark-submit is/akis_iskelet.py --sablon iot --cikti s3 --kok s3a://islenmis/akis-deney/kafka-durdurma --baslangic 0:34564,1:29311,2:37303
+  06:34:23.299  [checkpoint_hazir] iki checkpoint'te offsets/ görüldü: s3:0/-/- s4:0/-/-
+  06:34:24.183  [uretici_basladi] docker compose exec -T araclar python is/kirilma_kafka.py uretici --ozet /tmp/uretici-ozet.json -- --grup B231210058 --sablon iot --hiz 50 --sure 300 --gec-orani 0
+  06:35:58.285  [ofset_durdurma_oncesi] 0:36135,1:30659,2:38939
+  06:35:59.661  [kafka_durdurma_komutu] docker compose stop kafka
+  06:36:00.428  [kafka_kapali_gozlendi] erisim --bekle kapali: istemci ulaşamadı (deneme 2)
+  06:36:01.585  [kafka_durdu] kapsayıcı durdu (docker State.FinishedAt 2026-12-11T06:36:01.585569114Z)
+  06:36:02.193  [kafka_durdurma_komutu_dondu] docker compose stop kafka döndü
+  06:37:07.112  [is_cikti] akış işi komutu beklenmedik biçimde çıktı (çıkış kodu 1)
+  06:37:32.436  [kafka_baslatma_komutu] docker compose start kafka (durdurma komutundan 93 s sonra)
+  06:37:32.743  [kafka_basladi] kapsayıcı başladı (docker State.StartedAt 2026-12-11T06:37:32.743601963Z)
+  06:37:47.722  [kafka_erisilebilir] erisim --bekle acik: konu meta verisi alındı, 3 bölümün lideri var (deneme 11)
+  06:37:50.185  [ofset_baslatma_sonrasi] 0:36164,1:30684,2:38983
+  06:37:57.128  [kafka_healthy] docker sağlık denetimi healthy
+  06:37:57.210  [is_elle_yeniden_baslatildi] ELLE MÜDAHALE: aynı komut ve aynı checkpoint ile yeniden başlatıldı: docker compose exec -T spark spark-submit is/akis_iskelet.py --sablon iot --cikti s3 --kok s3a://islenmis/akis-deney/kafka-durdurma
+  06:39:25.324  [uretici_bitti] üretici komutu çıktı (kod 0): teslim sayacı: kabul 14685 (tekrar 27) · başarılı 14685 · teslim hatası 0 · kuyruğa alınamayan 0 · kit flush sonrası bekleyen 0 · son bekleyen 0 → /tmp/uretici-ozet.json
+  06:39:26.521  [uretici_ozeti_kaydedildi] kitin flush sonunda bekleyen 0 · koşu sonunda kalan 0 (düzenleyici bu satırı koşuda boş yazdı; değerler üretici özetinden, zaman damgası koşudaki)
+  06:39:30.420  [ofset_E] 0:39658,1:33526,2:42679
+  06:39:38.262  [s3_e_gozlendi] s3_anomali son commit E'de: s3:17/17/0:39658,1:33526,2:42679 s4:17/16/0:39570,1:33457,2:42588
+  06:39:44.353  [s4_e_gozlendi] s4_sessizlik son commit E'de: s3:18/17/0:39658,1:33526,2:42679 s4:17/17/0:39658,1:33526,2:42679
+  06:39:45.379  [is_durduruldu] deney sonu: docker compose exec spark kill 74950
+
+── Kesinti süreleri (ayrı ayrı)
+  Kafka durdurma komutu 06:35:59.661 → kapsayıcı durdu 06:36:01.585 (docker State.FinishedAt; 1.9 s)
+  İstemci Kafka'ya ulaşamadığını ilk 06:36:00.428'de gözledi (erisim --bekle kapali)
+  Kafka başlatma komutu 06:37:32.436 → kapsayıcı başladı 06:37:32.743 (docker State.StartedAt) → istemci yeniden erişti 06:37:47.722
+  Kafka kesintisi (kapsayıcı durdu → istemci yeniden erişti): 106.1 s
+  Üretici teslim kesintisi: son başarılı teslim 06:36:00.474 → sonraki ilk başarılı teslim 06:37:55.643 = 115.2 s
+  Kafka durduktan sonra üreticinin ilk başarılı teslimi: 06:37:55.643 (istemci yeniden eriştikten +7.9 s sonra)
+  Akış kesintisi (sorgu başına, son veri içeren commit → Kafka durduktan sonraki ilk veri içeren commit): aşağıda sorgu bölümlerinde
+
+── Üretici teslim sayaçları (tekrar gönderimler dahil)
+  produce() ile kuyruğa kabul edilen: 14685 (içinde aynı olayın ikinci gönderimi 27)
+  kuyruğa alınamayan: 0 (sarmalayıcı bu kayıtları sayıp atlar, hatayı yeniden fırlatmaz; bu koşuda devreye girmedi)
+  başarılı teslim: 14685 (ilk 06:34:26.203, son 06:39:24.911)
+  geri çağrıda bildirilen teslim hatası: 0
+  kitin flush(10) çağrısı 06:39:24.904–06:39:24.911: sonunda bekleyen 0
+  kit dışı ek flush: devreye girmedi (kitin flush'ından sonra bekleyen 0)
+  başarılı teslim sayısı yalnız kitin kendi akışından (produce + poll + flush(10)) geliyor: evet
+  koşu sonunda kuyrukta kalan: 0
+  denge: kabul − başarılı − teslim hatası − kalan = 0
+  kuyruk uzunluğu en büyük 5608 (06:37:54.642) · CreateTime → geri çağrı süresi p50 1005 ms, p99 112175 ms, en büyük 115172 ms
+  Not: kit üreticisi poll(0)'u saniyede bir çağırır; geri çağrılar orada çalışır. Teslim anları ve süreleri bu yüzden en çok ~1 s geç kaydedilir.
+  broker düzeyi hata bildirimleri (error_cb, kayıt başına değil): _TRANSPORT 5 (06:36:01.476–06:37:45.630), _ALL_BROKERS_DOWN 1 (06:36:01.476–06:36:01.476), _RESOLVE 3 (06:36:12.491–06:37:01.561)
+  Kafka kapalıyken kuyruğa kabul edilen: 5168
+  3 s'den uzun teslim boşlukları: 06:36:00.474 → 06:37:55.643 (115.2 s)
+
+── Kafka uç ofsetleri (bölüm bölüm; kafka-get-offsets.sh)
+  B                        06:34:05.143  0:34564,1:29311,2:37303
+  durdurma_oncesi          06:35:58.285  0:36135,1:30659,2:38939 · öncekinden artış 4555
+  baslatma_sonrasi         06:37:50.185  0:36164,1:30684,2:38983 · öncekinden artış 98
+  E                        06:39:30.420  0:39658,1:33526,2:42679 · öncekinden artış 10032
+  E − B = 14685 · üreticinin başarılı teslimi 14685 · Kafka'dan B..E doğrudan okunan 14685 (aynı gövdeli tekrar 27)
+  farklar: (E − B) − başarılı teslim = 0 · okunan − (E − B) = 0 · aynı gövdeli tekrar − üreticinin ikinci gönderimi = 0
+
+── Akış işi
+  Elle müdahale: 06:37:07.112 akış işi komutu beklenmedik biçimde çıktı (çıkış kodu 1); 06:37:57.210 ELLE MÜDAHALE: aynı komut ve aynı checkpoint ile yeniden başlatıldı: docker compose exec -T spark spark-submit is/akis_iskelet.py --sablon iot --cikti s3 --kok s3a://islenmis/akis-deney/kafka-durdurma
+  İşin günlüğü: 'falling behind' uyarısı 6 kez · öteki WARN/ERROR satırları (ilk–son saat, sayı):
+    06:34:19–06:38:10 ×4 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+    06:34:34–06:39:39 ×41 WARN HDFSBackedStateStoreProvider: The state for version 1 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+    06:37:00–06:37:00 ×6 ERROR Executor: Exception in task 2.0 in stage 242.0 (TID 1376)
+    06:37:00–06:37:00 ×6 WARN TaskSetManager: Lost task 1.0 in stage 242.0 (TID 1375) (af2feb1f017f executor driver): org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition sensorler-2 could be determined
+    06:37:00–06:37:00 ×2 ERROR TaskSetManager: Task 1 in stage 242.0 failed 1 times; aborting job
+    06:37:00–06:37:00 ×1 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-98b9e19e-d696-4e9c-aa29-0da4ca8e9201/2c/temp_shuffle_4bfab8ae-c4a1-4add-ae7d-e9b277723ad4
+    06:37:00–06:37:00 ×1 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-98b9e19e-d696-4e9c-aa29-0da4ca8e9201/22/temp_shuffle_8393c07f-771a-4ea8-8763-a53ec18eccbe
+    06:37:00–06:37:00 ×1 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-98b9e19e-d696-4e9c-aa29-0da4ca8e9201/13/temp_shuffle_6b2ebdb2-6efb-4480-b7c9-89ea678f3b5c
+    06:37:00–06:37:00 ×1 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-98b9e19e-d696-4e9c-aa29-0da4ca8e9201/3c/temp_shuffle_560ce9f7-107b-4eec-b349-ddf145e715cd
+    06:37:00–06:37:00 ×1 ERROR MicroBatchExecution: Query s4_sessizlik [id = 8dd0c162-f050-4f6a-b114-5ee033dcd455, runId = fe14a907-3911-4db9-8deb-a0d05f1af0b6] terminated with error
+    06:37:00–06:37:00 ×1 ERROR MicroBatchExecution: Query s3_anomali [id = 610665cd-3084-4ab1-b648-2612add9c282, runId = 564b813b-6673-43ea-8164-bfad761d6011] terminated with error
+
+── s3_anomali
+  batch · planlama (batchTimestampMs) · offsets/ dosyası · commits/ dosyası · commits/ − planlama · okunan kayıt · Delta commit · bitiş ofseti
+    0 · 06:34:21.416 · 06:34:21.000 · 06:34:29.000 · 7.6 s · 0 · - · 0:34564,1:29311,2:37303
+    1 · 06:34:30.008 · 06:34:30.000 · 06:34:38.000 · 8.0 s · 245 · s0 06:34:37.750 · 0:34647,1:29386,2:37390
+    2 · 06:34:40.007 · 06:34:40.000 · 06:34:48.000 · 8.0 s · 486 · s1 06:34:48.484 · 0:34816,1:29525,2:37568
+    3 · 06:34:50.005 · 06:34:51.000 · 06:34:58.000 · 8.0 s · 488 · s2 06:34:57.884 · 0:34998,1:29658,2:37741
+    4 · 06:35:00.009 · 06:35:00.000 · 06:35:07.000 · 7.0 s · 489 · s3 06:35:06.810 · 0:35161,1:29800,2:37925
+    5 · 06:35:10.005 · 06:35:10.000 · 06:35:19.000 · 9.0 s · 494 · s4 06:35:18.970 · 0:35304,1:29964,2:38112
+    6 · 06:35:20.007 · 06:35:21.000 · 06:35:26.000 · 6.0 s · 489 · s5 06:35:26.391 · 0:35482,1:30103,2:38284
+    7 · 06:35:30.006 · 06:35:30.000 · 06:35:37.000 · 7.0 s · 493 · s6 06:35:37.505 · 0:35645,1:30255,2:38462
+    8 · 06:35:40.006 · 06:35:40.000 · 06:35:47.000 · 7.0 s · 488 · s7 06:35:47.407 · 0:35817,1:30413,2:38620
+    9 · 06:35:50.005 · 06:35:50.000 · 06:35:57.000 · 7.0 s · 494 · s8 06:35:57.115 · 0:35994,1:30560,2:38790
+   10 · 06:36:00.033 · 06:36:00.000 · 06:38:26.000 · 146.0 s · 487 · s9 06:38:25.635 · 0:36164,1:30684,2:38983
+   11 · 06:38:26.205 · 06:38:26.000 · 06:38:41.000 · 14.8 s · 7135 · s10 06:38:36.857 · 0:38667,1:32695,2:41604
+   12 · 06:38:41.388 · 06:38:41.000 · 06:38:47.000 · 5.6 s · 737 · s11 06:38:46.921 · 0:38912,1:32909,2:41882
+   13 · 06:38:50.008 · 06:38:51.000 · 06:38:58.000 · 8.0 s · 437 · s12 06:38:57.930 · 0:39060,1:33033,2:42047
+   14 · 06:39:00.009 · 06:39:00.000 · 06:39:06.000 · 6.0 s · 491 · s13 06:39:05.760 · 0:39230,1:33178,2:42223
+   15 · 06:39:10.007 · 06:39:11.000 · 06:39:21.000 · 11.0 s · 490 · s14 06:39:20.776 · 0:39399,1:33319,2:42403
+   16 · 06:39:21.190 · 06:39:21.000 · 06:39:29.000 · 7.8 s · 545 · s15 06:39:29.540 · 0:39591,1:33475,2:42600
+   17 · 06:39:30.010 · 06:39:30.000 · 06:39:37.000 · 7.0 s · 197 · s16 06:39:36.920 · 0:39658,1:33526,2:42679
+   18 · 06:39:40.008 · 06:39:40.000 · 06:39:45.000 · 5.0 s · 0 · - · 0:39658,1:33526,2:42679
+  Kafka durmadan önceki son veri içeren commit: batch 9, commits/ 06:35:57.000
+  Kafka kapalıyken (06:36:01.585 – 06:37:47.722) planlanan batch: yok
+  Kafka durduktan sonraki ilk veri içeren commit: batch 10, planlama 06:36:00.033, commits/ 06:38:26.000, 487 kayıt (Kafka erişilebilir olduktan +38.3 s sonra)
+  E'ye (0:39658,1:33526,2:42679) ulaşan ilk batch 17: commits/ 06:39:37.000 · Kafka erişilebilir olduktan 109.3 s, üretici bittikten +11.7 s sonra
+  Son batch 18 bitişi bölüm bölüm E'ye eşit: evet · E'ye ulaşıp commit'lenen batch: var
+  Ofset zinciri: batch 0…18 ardışık evet · bölüm ofseti geri giden yok · commits/ dosyası eksik yok · okunan toplam 14685 / aralık 14685
+  Delta: 17 commit · birden çok commit'te görünen txn (batch_id) yok · kayıt okuyup Delta'ya yazılmayan batch yok
+
+── s4_sessizlik
+  batch · planlama (batchTimestampMs) · offsets/ dosyası · commits/ dosyası · commits/ − planlama · okunan kayıt · Delta commit · bitiş ofseti
+    0 · 06:34:21.418 · 06:34:21.000 · 06:34:28.000 · 6.6 s · 0 · - · 0:34564,1:29311,2:37303
+    1 · 06:34:30.008 · 06:34:31.000 · 06:34:39.000 · 9.0 s · 245 · s0 06:34:39.071 · 0:34647,1:29386,2:37390
+    2 · 06:34:40.007 · 06:34:40.000 · 06:34:49.000 · 9.0 s · 486 · s1 06:34:49.184 · 0:34816,1:29525,2:37568
+    3 · 06:34:50.005 · 06:34:50.000 · 06:34:56.000 · 6.0 s · 488 · s2 06:34:56.414 · 0:34998,1:29658,2:37741
+    4 · 06:35:00.008 · 06:35:01.000 · 06:35:09.000 · 9.0 s · 489 · s3 06:35:09.179 · 0:35161,1:29800,2:37925
+    5 · 06:35:10.005 · 06:35:11.000 · 06:35:18.000 · 8.0 s · 494 · s4 06:35:18.081 · 0:35304,1:29964,2:38112
+    6 · 06:35:20.007 · 06:35:20.000 · 06:35:27.000 · 7.0 s · 489 · s5 06:35:26.886 · 0:35482,1:30103,2:38284
+    7 · 06:35:30.006 · 06:35:31.000 · 06:35:39.000 · 9.0 s · 493 · s6 06:35:38.853 · 0:35645,1:30255,2:38462
+    8 · 06:35:40.006 · 06:35:41.000 · 06:35:48.000 · 8.0 s · 488 · s7 06:35:48.832 · 0:35817,1:30413,2:38620
+    9 · 06:35:50.005 · 06:35:51.000 · 06:35:57.000 · 7.0 s · 494 · s8 06:35:57.261 · 0:35994,1:30560,2:38790
+   10 · 06:36:00.012 · 06:36:00.000 · 06:38:28.000 · 148.0 s · 487 · s9 06:38:27.825 · 0:36164,1:30684,2:38983
+   11 · 06:38:28.177 · 06:38:28.000 · 06:38:41.000 · 12.8 s · 7233 · s10 06:38:38.654 · 0:38697,1:32728,2:41639
+   12 · 06:38:41.945 · 06:38:42.000 · 06:38:49.000 · 7.1 s · 689 · s11 06:38:49.424 · 0:38936,1:32919,2:41898
+   13 · 06:38:50.008 · 06:38:50.000 · 06:38:57.000 · 7.0 s · 387 · s12 06:38:57.694 · 0:39060,1:33033,2:42047
+   14 · 06:39:00.009 · 06:39:01.000 · 06:39:07.000 · 7.0 s · 491 · s13 06:39:07.136 · 0:39230,1:33178,2:42223
+   15 · 06:39:10.007 · 06:39:10.000 · 06:39:18.000 · 8.0 s · 490 · s14 06:39:17.426 · 0:39399,1:33319,2:42403
+   16 · 06:39:20.007 · 06:39:20.000 · 06:39:28.000 · 8.0 s · 494 · s15 06:39:28.124 · 0:39570,1:33457,2:42588
+   17 · 06:39:30.010 · 06:39:33.000 · 06:39:41.000 · 11.0 s · 248 · s16 06:39:41.509 · 0:39658,1:33526,2:42679
+  Kafka durmadan önceki son veri içeren commit: batch 9, commits/ 06:35:57.000
+  Kafka kapalıyken (06:36:01.585 – 06:37:47.722) planlanan batch: yok
+  Kafka durduktan sonraki ilk veri içeren commit: batch 10, planlama 06:36:00.012, commits/ 06:38:28.000, 487 kayıt (Kafka erişilebilir olduktan +40.3 s sonra)
+  E'ye (0:39658,1:33526,2:42679) ulaşan ilk batch 17: commits/ 06:39:41.000 · Kafka erişilebilir olduktan 113.3 s, üretici bittikten +15.7 s sonra
+  Son batch 17 bitişi bölüm bölüm E'ye eşit: evet · E'ye ulaşıp commit'lenen batch: var
+  Ofset zinciri: batch 0…17 ardışık evet · bölüm ofseti geri giden yok · commits/ dosyası eksik yok · okunan toplam 14685 / aralık 14685
+  Delta: 17 commit · birden çok commit'te görünen txn (batch_id) yok · kayıt okuyup Delta'ya yazılmayan batch yok
+
+── Kafka aralığından (B..E) bağımsız yeniden hesap
+  geçerli (sensor_id ve olay_zamani dolu) 14678 · 6 alana göre tekil 14651 (ayıklanan 27)
+  S3 son değer (anahtar başına en büyük batch_id) ↔ yeniden hesap: referans 2993 anahtar · çıktıda olmayan 0 · referansta olmayan 0 · sayımı farklı 0 · aynı (pencere, sensör, batch_id) birden çok satır 0
+    Σ olay çıktı 146510 / referans 146510 · Σ anomali çıktı 480 / referans 480 (kayan pencere: her olay 10 pencerede sayılır)
+  S4 son batch 17: 200 satır, sessiz 1 · sensör başına son olay/Kafka zamanı yeniden hesaptan farklı: 0
+
+── Ölçülen özet
+  Kafka kesintisi 106.1 s · üretici: kabul 14685, başarılı 14685, teslim hatası 0, kuyruğa alınamayan 0, kitin flush'ı sonunda bekleyen 0, koşu sonunda kalan 0
+  E − B 14685 · başarılı teslim 14685 · doğrudan okunan 14685
+  s3_anomali: akış kesintisi 149.0 s
+    E'ye ulaştı evet · ofset zinciri boşluksuz · birden çok commit'te batch_id yok · kayıt okuyup yazılmayan batch yok
+  s4_sessizlik: akış kesintisi 151.0 s
+    E'ye ulaştı evet · ofset zinciri boşluksuz · birden çok commit'te batch_id yok · kayıt okuyup yazılmayan batch yok
+  Yeniden hesap: S3 eksik 0 · fazla 0 · farklı 0 · S4 farkı 0
