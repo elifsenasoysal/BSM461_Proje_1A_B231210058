@@ -55,7 +55,62 @@ docker compose exec araclar python analiz/a8_denetim.py
 python analiz/grafikler.py
 ```
 
-_(Akış hattı, servis deposu ve pano adımları eklendikçe bu bölüm tamamlanacak.)_
+Akış hattı, servis deposu ve pano. İş ve üretici iki ayrı terminalde çalışır; iş `latest`'ten okuduğu için önce iş başlatılır.
+
+Aşağıdaki komut bloğunu Bash ile çalıştırın. Windows'ta Git Bash kullanabilirsiniz.
+
+```bash
+# 11) Kafka konusu: yoksa açılır (3 bölüm, broker varsayılanı), varsa bir şey yapılmaz.
+#     Git Bash'te /opt yolu çevrilmesin diye komutun başına MSYS_NO_PATHCONV=1 ekleyin.
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic sensorler
+
+# 12) Akış işi (S3 anomali oranı, S4 sessiz sensör) → Delta: s3a://islenmis/akis/iot/s3_anomali ve s4_sessizlik,
+#     checkpoint s3a://islenmis/akis/iot/_checkpoint/. Kökte checkpoint varsa iş kaldığı yerden devam eder.
+#     İlk çalıştırmada üreticiyi başlatmadan önce her iki sorgunun Kafka başlangıç ofsetini kaydetmesini bekleyin:
+#     _checkpoint/s3/sources/0/0 ve _checkpoint/s4/sources/0/0.
+docker compose exec spark spark-submit is/akis_iskelet.py --sablon iot --cikti s3 --kok s3a://islenmis/akis/iot   # terminal 1
+docker compose exec araclar python araclar/uretici.py --grup B231210058 --sablon iot --hiz 50 --sure 300          # terminal 2
+#     Üretici bitince iki sorgunun da konunun ucuna ulaştığını denetleyin (commit'lenen son batch'in bitiş
+#     ofseti = Kafka uç ofseti). İki satırda da "uçta: True" görülünce terminal 1'de işi Ctrl+C ile durdurun.
+docker compose exec -T araclar python - islenmis akis/iot <<'EOF'
+import json, sys
+sys.path.insert(0, "araclar")
+from confluent_kafka import Consumer, TopicPartition
+from ortak import KAFKA, s3
+kova, kok = sys.argv[1], sys.argv[2]
+tuketici = Consumer({"bootstrap.servers": KAFKA, "group.id": "readme-uc-denetimi"})
+bolumler = tuketici.list_topics("sensorler", timeout=10).topics["sensorler"].partitions
+uc = {str(b): tuketici.get_watermark_offsets(TopicPartition("sensorler", b), timeout=10)[1] for b in bolumler}
+tuketici.close()
+istemci = s3()
+for sorgu in ("s3", "s4"):
+    sayfalar = istemci.get_paginator("list_objects_v2").paginate(Bucket=kova, Prefix=f"{kok}/_checkpoint/{sorgu}/commits/")
+    son = max(
+        (
+            int(n["Key"].rsplit("/", 1)[1])
+            for n in sayfalar.search("Contents")
+            if n and n["Key"].rsplit("/", 1)[1].isdigit()
+        ),
+        default=None,
+    )
+    if son is None:
+        print(f"{sorgu}: tamamlanmış batch yok, biraz bekleyip tekrar deneyin.")
+        continue
+    govde = istemci.get_object(Bucket=kova, Key=f"{kok}/_checkpoint/{sorgu}/offsets/{son}")["Body"].read().decode()
+    okunan = json.loads(govde.strip().splitlines()[-1])["sensorler"]
+    print(f"{sorgu}: commit'lenen son batch {son} · okunan {okunan} · Kafka ucu {uc} · uçta: {okunan == uc}")
+EOF
+
+# 13) Servis deposu: iki Delta tablosunun son sürümü → MongoDB servis veritabanı (anomali_pencere, sensor_durum)
+#     --packages, spark-defaults.conf'taki listenin yerine geçtiği için listeyi bütünüyle verir.
+docker compose --profile servis up -d mongo
+docker compose exec spark spark-submit \
+    --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3,org.apache.hadoop:hadoop-aws:3.3.4,io.delta:delta-spark_2.12:3.2.1,org.mongodb.spark:mongo-spark-connector_2.12:10.4.0 \
+    is/servis_mongo_yukle.py --kok s3a://islenmis/akis/iot
+
+# 14) Pano: MongoDB → analiz/servis-pano.html (--yenile 30 ile 30 s'de bir yeniden sorgular)
+docker compose exec araclar python is/servis_pano.py
+```
 
 Ham veri depoya konmaz: aynı grup koduyla üretici her seferinde aynı veriyi üretir.
 
