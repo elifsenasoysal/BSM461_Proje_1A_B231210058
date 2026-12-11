@@ -46,18 +46,18 @@ alan hiç yok, 2.943 satırda alan var ama değeri boş (null). Toplam 5.912 kus
 
 Grafikleri toplu işin sonuç tablolarından çizdik (`analiz/sonuc/*.csv` → `analiz/grafikler.py`).
 
-![Şekil 10.1](../analiz/grafik-1-bolge-saat.png)
+![](../analiz/grafik-1-bolge-saat.png)
 
 **Şekil 10.1 · Bölge × Türkiye saati ortalama sıcaklık (S1).** Bulgu: Yedi bölgenin hepsinde sıcaklık 15.00'te
 tepe, 03.00'te dip yapıyor ve gün içi fark her bölgede 8,0 °C. Bölgeler yalnız sıcaklık düzeyinde ayrışıyor.
 
-![Şekil 10.2](../analiz/grafik-2-sensor-anomali.png)
+![](../analiz/grafik-2-sensor-anomali.png)
 
 **Şekil 10.2 · Sensör başına anomali oranı, modele göre (S2).** Bulgu: 200 sensörün 10'u (sensor-146…155, hepsi
 TX-200) %2,27–2,52 ile öbürlerinden kopuk; öteki 190 sensör %0,18–0,43 arasında. Aynı modelin öteki 12 sensörü
 normal (%0,32), yani sorun modelde değil, belirli bir sensör grubunda.
 
-![Şekil 10.3](../analiz/grafik-3-arizali-gun-saat.png)
+![](../analiz/grafik-3-arizali-gun-saat.png)
 
 **Şekil 10.3 · Arızalı 10 sensörün anomalileri, gün × saat (S2'nin zaman deseni).** Bulgu: Arızalı sensörlerin
 günlük anomalilerinin ortalama %87,7'si tek bir saatte toplanıyor. Bu saat günden güne değişiyor (30 günde 17 farklı
