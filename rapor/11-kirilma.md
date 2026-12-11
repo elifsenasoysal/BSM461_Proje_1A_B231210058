@@ -77,6 +77,8 @@ Kart, tepe yükü ortalamanın 4 katı olarak veriyor. Akış işinin yük artt�
 
 Kısa koşular durumun tam boyutuna ulaşmadı. Liste 28 dakika büyüyüp sonra sabitlenir:
 
+*Tablo 11.3 · Durum belleğinin 28 dakikadaki boyutu (hesap, denenmedi)*
+
 | | 28 dk'daki olay | Durum (284–348 B/olay) | Spark sürücüsü 1 GB'a göre |
 |---|---|---|---|
 | Deneyin en yüksek yükü (3.000 olay/s) | ~5 milyon | ~1,4–1,8 GB | **aşar** |
@@ -95,7 +97,7 @@ Yani hiz-3000 koşusu 28 dakika sürseydi kitteki iş büyük olasılıkla belle
 
 **Ne gördük?** (`kanit/kirilma-deneyi-kafka.txt`)
 
-*Tablo 11.3 · Kafka durdurma deneyi*
+*Tablo 11.4 · Kafka durdurma deneyi*
 
 | Ölçüm | Sonuç |
 |---|---|
