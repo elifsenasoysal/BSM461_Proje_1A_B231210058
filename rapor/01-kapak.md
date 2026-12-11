@@ -8,7 +8,7 @@ Sakarya Üniversitesi · Bilgisayar Mühendisliği · Dr. Öğr. Üyesi Sümeyye
 | Grup kodu | `B231210058` |
 | Şube | 1A |
 | Şablon | 3 · IoT sensör telemetrisi ve anomali (`--sablon iot`, Kafka konusu `sensorler`) |
-| Üyeler | Elif Sena Soysal (_numara_) · İrem Güzel (_numara_) · Melike Türkdal (_numara_) |
+| Üyeler | Elif Sena Soysal (B231210059) · İrem Güzel (B231210058) · Melike Türkdal (B241210355) |
 | Depo | https://github.com/elifsenasoysal/BSM461_Proje_1A_B231210058 |
 | Teslim commit'i | `_teslim günü: git rev-parse teslim çıktısı_` |
 | Teslim tarihi | 11 Aralık 2026 |
