@@ -116,7 +116,7 @@ ayıklama watermark ile sınırlı `dropDuplicates` olacak (bellek hesabı Böl�
 
 | Bileşen | Kitte | Kanıt | Üretimde | Neden |
 |---|---|---|---|---|
-| Kafka `sensorler` konusu (3 bölüm) | 1 kopya: tek düğüm, `ReplicationFactor: 1`, `Isr: 1` | `kanit/z0_z11_tek_kafka_dugumu.txt` | 3 kopya, 3 düğüm (ayarlar Tablo 6.5) | Bir düğüm kaybında hem yazma sürer hem onaylanmış kayıt en az bir kopyada kalır |
+| Kafka `sensorler` konusu (3 bölüm) | 1 kopya: tek düğüm, `ReplicationFactor: 1`, `Isr: 1` | `kanit/z0_z11_tek_kafka_dugumu.txt` | 3 kopya, 3 düğüm (ayarlar Tablo B.1) | Bir düğüm kaybında hem yazma sürer hem onaylanmış kayıt en az bir kopyada kalır |
 | Kafka iç konuları (tüketici ofsetleri, işlem durumu) | 1 kopya | `docker-compose.yml` satır 33–35 | 3 kopya | Tüketici konumu ve idempotent üretici durumu tek düğümle kaybolmasın |
 | Nesne deposu (SeaweedFS: `ham`, `islenmis`, `tablolar`) | 1 asıl kopya, 0 ek replika (çoğaltma kodu `000`, tek veri düğümü) | `kanit/seaweedfs-cogaltma.txt` | 3 kopya (ör. `011`: 1 asıl + aynı veri merkezinde başka rafta 1 + aynı rafta başka sunucuda 1 ek replika) ya da silme kodlaması | Ham veri 30 gün saklanan tek kaynak; toplu iş ve Delta tablosu ona dayanıyor. Tek düğüm durunca hat duruyor (Bölüm 11, `kanit/kirilma-deneyi-s3-*.txt`) |
 | Delta tablosu | Nesne deposundaki 1 kopya | `kanit/seaweedfs-cogaltma.txt` (`tablolar`) | Deponun kopya sayısı | Delta kendi kopyasını tutmaz. Zaman yolculuğundaki eski sürümler veri geçmişidir, kopya değil |
@@ -129,55 +129,10 @@ başka sunuculardaki ek replika sayısı; toplam kopya 1 + x + y + z (SeaweedFS 
 
 ## 6.5 Tutarlılık: ağ bölünmesinde ne olur?
 
-**Kafka ayarları: kit ve önerilen üretim.** Kafka belgesinden aktarılan davranışlar kitin kendi imajındaki
-Kafka 4.0.0 belgesinden alındı (`/opt/kafka/site-docs`). Kitteki değerler `kanit/kafka-cogaltma-ayarlari.txt`,
-`docker-compose.yml` ve `araclar/uretici.py`'den.
+**Karar: veri alımında tutarlılık (C); PACELC sınıfı PC/EC.** Kart, sensör ölçümlerinin kaybolmamasını istiyor (geç kalıp atılan olay en fazla %1); onaylanmış bir kaydın kaybolmasına pay ayırmıyor. Bu yüzden önerilen üretim ayarları (3 kopya, `min.insync.replicas=2`, üretici `acks=all`, `unclean.leader.election.enable=false`) dayanıklılığı erişilebilirliğe tercih eder:
+- **Bölünmede (P → C):** Bir bölümün güncel kopyaları 2'nin altına düşerse Kafka `acks=all` yazmalarını reddeder; geride kalmış kopya lider yapılmaz, bölüm erişilemez kalır. Üretici kayıtları en çok 300 s tamponda tutup yeniden dener. Yani bölünmede uyarı gecikir ama onaylanmış veri kaybolmaz.
+- **Bölünme yokken (E → C):** `acks=all` ile üretici, kayıt güncel kopyaların hepsine yazılana kadar bekler: düşük gecikme yerine tutarlılık. Bu onay gecikmesi kitte (tek kopya) ölçülmedi.
 
-*Tablo 6.5 · Kafka çoğaltma ve teslim ayarları*
+**Kitte gözlenen:** Tek düğümde bölünme denenemez; ancak düğüm durdurulabilir. Kafka 106 s durunca üretici 5.168 olayı tamponda tuttu ve hepsini teslim etti, akış işi düştü ve elle yeniden başlatıldı (Bölüm 11.5). SeaweedFS tek düğüm ve kopyasız (`000`); durunca toplu iş bekledi ya da düştü (Bölüm 11.2). MongoDB tek düğüm: erişilemezse sorgular ve yükleme durur. Sunum tarafında pano eski veriyi gösterebilir; yükleme zamanı sayfada yazılıdır.
 
-| Ayar | Kitte | Kaynak | Önerilen üretim | Belgeye göre etkisi |
-|---|---|---|---|---|
-| Düğüm | 1 (broker ve controller aynı süreçte) | compose satır 25, 31 | 3 | |
-| `sensorler` kopya sayısı | 1 (`ReplicationFactor: 1`, `Isr: 1`) | `kanit/kafka-cogaltma-ayarlari.txt` §3 | 3 | |
-| `min.insync.replicas` (**yazma için ISR alt sınırı**; konu ve broker ayarı) | 1 (Kafka varsayılanı) | `kanit/kafka-cogaltma-ayarlari.txt` §1, §2 | 2 | ISR'deki kopya sayısı bu değerin altına düşerse `acks=all` yazmaları reddedilir; üretici `NotEnoughReplicas` hatası alır. `acks` 0 ya da 1 olan yazmalara uygulanmaz (konu ayarları) |
-| `unclean.leader.election.enable` | `false` (Kafka varsayılanı) | `kanit/kafka-cogaltma-ayarlari.txt` §1, §2 | `false` | ISR dışındaki geride kalmış kopya lider seçilmez; ISR'deki kopyalar dönene kadar bölüm erişilemez kalır (belge, tasarım bölümü "Unclean leader election: What if they all die?") |
-| `replica.lag.time.max.ms` | 30.000 ms (varsayılan) | `kanit/kafka-cogaltma-ayarlari.txt` §1 | 30.000 ms | Bu süre boyunca liderden kayıt istemeyen ya da liderin son ofsetine yetişemeyen takipçi ISR'den çıkarılır (broker ayarları) |
-| `offsets.topic.replication.factor` | 1 | compose satır 33; `kanit/kafka-cogaltma-ayarlari.txt` §1 | 3 (Kafka varsayılanı) | |
-| `transaction.state.log.replication.factor` / `.min.isr` | 1 / 1 | compose satır 34–35; `kanit/kafka-cogaltma-ayarlari.txt` §1 | 3 / 2 (Kafka varsayılanları) | |
-| Üretici `acks=all` (**o anki ISR'nin tamamından onay**; üretici ayarı) | `all` | `uretici.py` satır 275, 368 | `all` | Lider kaydı, o an ISR'de olan bütün kopyalar alınca onaylar. Kopya sayısının alt sınırını `acks` değil `min.insync.replicas` koyar: ISR tek kopyaya inmişse ve alt sınır 1 ise `acks=all` yazması tek kopyayla onaylanır. En az bir ISR kopyası yaşadıkça onaylanmış kayıt kaybolmaz (üretici ayarları; tasarım bölümü "Availability and Durability Guarantees") |
-| Üretici `enable.idempotence` | açık | `uretici.py` satır 272, 275 | açık | Yeniden denemede kopya oluşmaz; ikinci, ayrı gönderimi ayıklamaz (6.3) |
-| Üretici `message.timeout.ms` | 300.000 ms (librdkafka 2.6.1 varsayılanı; üretici ayarlamıyor) | librdkafka `CONFIGURATION.md` | ekip kararı | Kaydın yeniden denemeler dahil teslim için bekleyebileceği en uzun süre; aşılınca teslim hatası |
-
-**Ağ bölünmesinde hangi bileşen hangi koşulda yazmayı reddeder?** (belgeye dayalı; kitte denenmedi)
-- **Kafka, önerilen üretim ayarlarıyla:** Bir bölümün ISR'sindeki kopya sayısı `min.insync.replicas` (2) altına
-  düşerse bölüm `acks=all` yazmalarını reddeder (`NotEnoughReplicas`). 30 s boyunca liderden kayıt istemeyen ya da
-  ona yetişemeyen takipçi ISR'den çıkarılır (`replica.lag.time.max.ms`). Yani bölünme liderle iki takipçiyi
-  ayırırsa, ISR küçüldükten sonra yazmalar reddedilir. Bütün ISR kopyalarına ulaşılamazsa
-  `unclean.leader.election.enable=false` yüzünden bölüm erişilemez kalır; geride kalmış kopya lider yapılmaz.
-  Üretici reddedilen kaydı `message.timeout.ms` dolana kadar yeniden dener, sonra teslim hatası verir. Belge bu iki
-  konu ayarını, mesaj dayanıklılığını erişilebilirliğe tercih etmenin yolu olarak tanımlıyor (tasarım bölümü
-  "Availability and Durability Guarantees").
-- **Kafka, kit ayarlarıyla:** Tek kopya olduğu için ISR yalnız lider. `min.insync.replicas=1` olduğundan lider
-  ulaşılabilir oldukça yazma kabul edilir; lidere ulaşılamazsa yazacak başka kopya yok. Bunu denemedik (Bölüm 11.5).
-- **SeaweedFS, çoğaltmalı kurulumda:** Belgeye göre yazma, çoğaltma kodunun istediği kopya sayısına ulaşılabiliyorsa
-  kabul edilir; kopyalardan biri yazılamazsa bütün yazma başarısız olur ve eksik kopyalı birim salt okunur hâle gelir
-  (W = N, R = 1). Kitte tek düğüm ve `000` olduğundan bu koşul oluşmaz; tek bir kopya vardır. Kitte ölçülen yalnız
-  düğümün durdurulması: toplu işin Delta'ya yazması kısa kesintide uzadı, uzun kesintide ~5 dk sonra düştü
-  (Bölüm 11, `kanit/kirilma-deneyi-s3-*.txt`).
-- **MongoDB, kit ayarlarıyla:** Tek düğüme erişim kesilirse servis sorguları ve yeni sonuçların yüklenmesi durur.
-  Yükleme ve sorgu ölçümleri Bölüm 9'da.
-
-**Bölünme yokken: dayanıklılık ve onay gecikmesi.** Önerilen Kafka tasarımında üretici `acks=all` ile yazıyor. Bu,
-onay gecikmesi pahasına dayanıklılığı seçmek demek: lider, kaydı o an ISR'de olan bütün kopyalar alana kadar
-onaylamaz ve üretici bu süreyi bekler. Belge `acks` ayarını gecikme ile dayanıklılık arasındaki bir tercih olarak
-anlatıyor (tasarım bölümü 4.8 "Replication"). Tüketicinin bir kaydı görebilmesi için kayıt ISR'deki bütün
-kopyalara yazılmış olmalı ve ISR boyutu en az `min.insync.replicas` kadar olmalıdır. Bu koşullar üreticinin `acks`
-ayarından bağımsızdır (aynı bölüm). Kitte ISR tek kopya olduğundan `acks=all` başka kopya beklemiyor; onay
-gecikmesinin maliyetini ölçmedik. Sistemin bütünü için C/A seçimi ve PACELC sınıfı ekip kararına bırakıldı.
-
-**Deneylerimizin bu konudaki kapsamı:** Watermark deneyi (Bölüm 8.3) yalnız üreticinin bilerek ürettiği, en fazla
-30 dk gecikmeli olaylarla yapıldı: %15 geç veride sayıma girmeyen olay %0,56, %30'da %1,18. Bir ağ bölünmesinde
-üreticinin bekletip sonra gönderdiği olayların ne kadar geciktiği ve watermark içinde kalıp kalmadığı ölçülmedi.
-Kafka'da onaylanmış bir kaydın bölünmede kaybolmadığı da kitte sınanmadı; yukarıdaki maddeler belgedeki garantilerdir.
-
-_(Ağ bölünmesinde C mi A mı seçildiği ve PACELC sınıfı ekip kararıyla tamamlanacak.)_
+Ayarların tam tablosu, bölünmede her bileşenin belgeye göre davranışı ve deneylerin kapsamı: **Ek B.1**.
